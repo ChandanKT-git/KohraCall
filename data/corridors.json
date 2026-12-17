@@ -1,0 +1,6 @@
+{
+  "_note": "Corridors group stations whose fog is refreshed together by the corridor-check Lambda.",
+  "corridors": [
+    { "id": "howrah-delhi", "name": "Howrah - New Delhi trunk", "stations": ["HWH", "CNB", "ETW", "ALJN", "NDLS"] }
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "trains": [
+    { "trainNo": "12301", "name": "Howrah Rajdhani (fixture)", "stops": [{ "code": "HWH", "name": "Howrah" }, { "code": "CNB", "name": "Kanpur Central" }, { "code": "NDLS", "name": "New Delhi" }] }
+  ],
+  "scenarios": [{ "id": "kanpur-fog-night", "title": "Dense fog at Kanpur" }]
+}

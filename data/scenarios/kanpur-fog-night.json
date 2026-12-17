@@ -1,0 +1,11 @@
+{
+  "_note": "Simulated fog night for the 'Try live fog scenario' button. The UI must label these delays as simulated.",
+  "id": "kanpur-fog-night",
+  "title": "Dense fog at Kanpur",
+  "legs": [
+    { "trainNo": "12301", "from": "HWH", "to": "NDLS" },
+    { "trainNo": "12045", "from": "NDLS", "to": "CDG" }
+  ],
+  "reports": [],
+  "visibilityOverrides": {}
+}

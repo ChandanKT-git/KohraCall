@@ -1,0 +1,14 @@
+node_modules/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.env
+.env.local
+.DS_Store
+infra/cdk.out/
+web/.next/
+web/out/
+.taste-skill/chrome-*
+shots/

@@ -1,0 +1,117 @@
+import * as path from 'path';
+import * as cdk from 'aws-cdk-lib/core';
+import { Construct } from 'constructs';
+import * as dynamodb from 'aws-cdk-lib/aws-dynamodb';
+import * as s3 from 'aws-cdk-lib/aws-s3';
+import * as sns from 'aws-cdk-lib/aws-sns';
+import * as iam from 'aws-cdk-lib/aws-iam';
+import * as lambda from 'aws-cdk-lib/aws-lambda';
+import * as apigw from 'aws-cdk-lib/aws-apigatewayv2';
+import { HttpLambdaIntegration } from 'aws-cdk-lib/aws-apigatewayv2-integrations';
+import { Schedule, ScheduleExpression } from 'aws-cdk-lib/aws-scheduler';
+import { LambdaInvoke } from 'aws-cdk-lib/aws-scheduler-targets';
+import { PythonFunction } from '@aws-cdk/aws-lambda-python-alpha';
+
+const BACKEND_DIR = path.join(__dirname, '..', '..', 'backend');
+
+export class KohraCallStack extends cdk.Stack {
+  constructor(scope: Construct, id: string, props?: cdk.StackProps) {
+    super(scope, id, props);
+
+    const modelId = this.node.tryGetContext('modelId') ?? 'us.anthropic.claude-haiku-4-5-20251001-v1:0';
+
+    const table = new dynamodb.TableV2(this, 'Table', {
+      partitionKey: { name: 'PK', type: dynamodb.AttributeType.STRING },
+      sortKey: { name: 'SK', type: dynamodb.AttributeType.STRING },
+      timeToLiveAttribute: 'expiresAt',
+      removalPolicy: cdk.RemovalPolicy.DESTROY,
+    });
+
+    const audioBucket = new s3.Bucket(this, 'AudioBucket', {
+      blockPublicAccess: s3.BlockPublicAccess.BLOCK_ALL,
+      enforceSSL: true,
+      lifecycleRules: [{ expiration: cdk.Duration.days(1) }],
+      removalPolicy: cdk.RemovalPolicy.DESTROY,
+      autoDeleteObjects: true,
+    });
+
+    const alerts = new sns.Topic(this, 'AlertsTopic');
+
+    const env = {
+      TABLE_NAME: table.tableName,
+      AUDIO_BUCKET: audioBucket.bucketName,
+      ALERTS_TOPIC_ARN: alerts.topicArn,
+      MODEL_ID: modelId,
+    };
+
+    const pyFn = (id: string, index: string, memorySize: number, timeoutSec: number) =>
+      new PythonFunction(this, id, {
+        entry: BACKEND_DIR,
+        index,
+        handler: 'handler',
+        runtime: lambda.Runtime.PYTHON_3_12,
+        architecture: lambda.Architecture.X86_64,
+        memorySize,
+        timeout: cdk.Duration.seconds(timeoutSec),
+        environment: env,
+        bundling: { assetExcludes: ['.venv', 'tests', '.pytest_cache', '.ruff_cache'] },
+      });
+
+    const worker = pyFn('WorkerFn', 'handlers/worker.py', 1024, 90);
+    const api = pyFn('ApiFn', 'handlers/api.py', 512, 10);
+    const corridorCheck = pyFn('CorridorCheckFn', 'handlers/corridor_check.py', 512, 60);
+
+    api.addEnvironment('WORKER_FUNCTION_NAME', worker.functionName);
+
+    table.grantReadWriteData(worker);
+    table.grantReadWriteData(api);
+    table.grantReadWriteData(corridorCheck);
+    audioBucket.grantReadWrite(worker);
+    audioBucket.grantRead(api);
+    worker.grantInvoke(api);
+    alerts.grantPublish(corridorCheck);
+
+    worker.addToRolePolicy(new iam.PolicyStatement({
+      actions: ['bedrock:InvokeModel', 'bedrock:InvokeModelWithResponseStream'],
+      resources: [
+        'arn:aws:bedrock:*::foundation-model/*',
+        `arn:aws:bedrock:*:${this.account}:inference-profile/*`,
+      ],
+    }));
+    worker.addToRolePolicy(new iam.PolicyStatement({
+      actions: ['polly:SynthesizeSpeech'],
+      resources: ['*'],
+    }));
+    api.addToRolePolicy(new iam.PolicyStatement({
+      actions: ['sns:Subscribe'],
+      resources: [alerts.topicArn],
+    }));
+
+    const httpApi = new apigw.HttpApi(this, 'HttpApi', {
+      corsPreflight: {
+        allowOrigins: (this.node.tryGetContext('allowOrigins') as string | undefined)?.split(',') ?? ['*'],
+        allowMethods: [apigw.CorsHttpMethod.GET, apigw.CorsHttpMethod.POST],
+        allowHeaders: ['content-type'],
+      },
+    });
+    const apiIntegration = new HttpLambdaIntegration('ApiIntegration', api);
+    for (const [method, routePath] of [
+      [apigw.HttpMethod.GET, '/trains'],
+      [apigw.HttpMethod.POST, '/briefings'],
+      [apigw.HttpMethod.GET, '/briefings/{id}'],
+      [apigw.HttpMethod.POST, '/briefings/{id}/watch'],
+    ] as const) {
+      httpApi.addRoutes({ path: routePath, methods: [method], integration: apiIntegration });
+    }
+
+    new Schedule(this, 'CorridorCheckSchedule', {
+      schedule: ScheduleExpression.rate(cdk.Duration.minutes(15)),
+      target: new LambdaInvoke(corridorCheck),
+    });
+
+    new cdk.CfnOutput(this, 'ApiUrl', { value: httpApi.apiEndpoint });
+    new cdk.CfnOutput(this, 'TableName', { value: table.tableName });
+    new cdk.CfnOutput(this, 'AudioBucketName', { value: audioBucket.bucketName });
+    new cdk.CfnOutput(this, 'AlertsTopicArn', { value: alerts.topicArn });
+  }
+}

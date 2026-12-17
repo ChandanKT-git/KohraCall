@@ -1,0 +1,7 @@
+{
+  "_note": "Fill stops from the official IRCTC/NTES timetable and verify each time before the demo. Schema per train: {trainNo, name, stops:[{code, name, km, arr, dep, dayOffset, lat, lon}]}; arr/dep are HH:MM local, dayOffset counts days from the origin date.",
+  "trains": [
+    { "trainNo": "12301", "name": "Howrah - New Delhi Rajdhani Express", "stops": [] },
+    { "trainNo": "12045", "name": "New Delhi - Chandigarh Shatabdi Express", "stops": [] }
+  ]
+}

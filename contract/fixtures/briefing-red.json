@@ -1,0 +1,26 @@
+{
+  "id": "fixture-red",
+  "status": "done",
+  "steps": [
+    { "n": 1, "kind": "tool", "title": "get_schedule 12301", "detail": "Illustrative fixture step", "source": "schedule", "ms": 12, "at": "2026-12-19T00:30:00+05:30" },
+    { "n": 2, "kind": "tool", "title": "get_corridor_fog", "detail": "Illustrative fixture step", "source": "open-meteo", "ms": 340, "at": "2026-12-19T00:30:01+05:30" },
+    { "n": 3, "kind": "tool", "title": "get_upstream_reports", "detail": "Illustrative fixture step", "source": "scenario", "ms": 25, "at": "2026-12-19T00:30:01+05:30" },
+    { "n": 4, "kind": "tool", "title": "compute_cascade", "detail": "Illustrative fixture step", "source": "schedule", "ms": 4, "at": "2026-12-19T00:30:02+05:30" },
+    { "n": 5, "kind": "tool", "title": "assess_connection", "detail": "Illustrative fixture step", "source": "schedule", "ms": 3, "at": "2026-12-19T00:30:02+05:30" },
+    { "n": 6, "kind": "reasoning", "title": "Agent summary", "detail": "Illustrative fixture step", "source": "bedrock", "ms": 4200, "at": "2026-12-19T00:30:06+05:30" },
+    { "n": 7, "kind": "verdict", "title": "Verdict RED", "detail": "Illustrative fixture step", "ms": 1, "at": "2026-12-19T00:30:06+05:30" },
+    { "n": 8, "kind": "audio", "title": "Polly briefing en-IN + hi-IN", "detail": "Illustrative fixture step", "source": "polly", "ms": 900, "at": "2026-12-19T00:30:07+05:30" }
+  ],
+  "verdict": {
+    "level": "RED",
+    "headline": "Don't leave for New Delhi station yet",
+    "scheduledArrival": "2026-12-19T05:10:00+05:30",
+    "predictedArrival": "2026-12-19T07:45:00+05:30",
+    "delayMinutes": 155,
+    "connection": { "trainNo": "12045", "bufferMinutes": -25, "risk": "HIGH" },
+    "pickupAdvice": "Leave home at 06:50, not 04:30.",
+    "confidence": "medium"
+  },
+  "script": { "en": "Fixture English script.", "hi": "फिक्स्चर हिंदी स्क्रिप्ट।" },
+  "audio": { "en": "", "hi": "" }
+}
