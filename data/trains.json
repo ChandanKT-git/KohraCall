@@ -1,7 +1,87 @@
 {
-  "_note": "Fill stops from the official IRCTC/NTES timetable and verify each time before the demo. Schema per train: {trainNo, name, stops:[{code, name, km, arr, dep, dayOffset, lat, lon}]}; arr/dep are HH:MM local, dayOffset counts days from the origin date.",
+  "_note": "Curated IRCTC/NTES schedules. Stops with halt=false are passing corridor timing points used for segment fog calculations and omitted from boarding/alighting dropdowns.",
   "trains": [
-    { "trainNo": "12301", "name": "Howrah - New Delhi Rajdhani Express", "stops": [] },
-    { "trainNo": "12045", "name": "New Delhi - Chandigarh Shatabdi Express", "stops": [] }
+    {
+      "trainNo": "12417",
+      "name": "Prayagraj Express",
+      "corridorId": "prayagraj-kanpur-delhi",
+      "stops": [
+        { "code": "PRYJ", "name": "Prayagraj Jn", "km": 0, "arr": null, "dep": "22:10", "dayOffset": 0, "halt": true },
+        { "code": "FTP", "name": "Fatehpur", "km": 117, "arr": "23:16", "dep": "23:18", "dayOffset": 0, "halt": true },
+        { "code": "CNB", "name": "Kanpur Central", "km": 194, "arr": "00:25", "dep": "00:30", "dayOffset": 1, "halt": true },
+        { "code": "ETW", "name": "Etawah Jn", "km": 333, "arr": "01:58", "dep": "01:58", "dayOffset": 1, "halt": false },
+        { "code": "TDL", "name": "Tundla Jn", "km": 425, "arr": "03:05", "dep": "03:05", "dayOffset": 1, "halt": false },
+        { "code": "ALJN", "name": "Aligarh Jn", "km": 504, "arr": "04:15", "dep": "04:17", "dayOffset": 1, "halt": true },
+        { "code": "GZB", "name": "Ghaziabad Jn", "km": 610, "arr": "06:13", "dep": "06:15", "dayOffset": 1, "halt": true },
+        { "code": "NDLS", "name": "New Delhi", "km": 635, "arr": "07:00", "dep": null, "dayOffset": 1, "halt": true }
+      ]
+    },
+    {
+      "trainNo": "12451",
+      "name": "Shram Shakti Express",
+      "corridorId": "prayagraj-kanpur-delhi",
+      "stops": [
+        { "code": "CNB", "name": "Kanpur Central", "km": 0, "arr": null, "dep": "23:55", "dayOffset": 0, "halt": true },
+        { "code": "ETW", "name": "Etawah Jn", "km": 139, "arr": "01:25", "dep": "01:25", "dayOffset": 1, "halt": false },
+        { "code": "TDL", "name": "Tundla Jn", "km": 231, "arr": "02:32", "dep": "02:32", "dayOffset": 1, "halt": false },
+        { "code": "ALJN", "name": "Aligarh Jn", "km": 310, "arr": "03:35", "dep": "03:35", "dayOffset": 1, "halt": false },
+        { "code": "GZB", "name": "Ghaziabad Jn", "km": 416, "arr": "05:10", "dep": "05:10", "dayOffset": 1, "halt": false },
+        { "code": "NDLS", "name": "New Delhi", "km": 441, "arr": "05:55", "dep": null, "dayOffset": 1, "halt": true }
+      ]
+    },
+    {
+      "trainNo": "12301",
+      "name": "Howrah - New Delhi Rajdhani Express",
+      "corridorId": "prayagraj-kanpur-delhi",
+      "stops": [
+        { "code": "HWH", "name": "Howrah Jn", "km": 0, "arr": null, "dep": "16:50", "dayOffset": 0, "halt": true },
+        { "code": "DHN", "name": "Dhanbad Jn", "km": 258, "arr": "19:55", "dep": "20:00", "dayOffset": 0, "halt": true },
+        { "code": "GAYA", "name": "Gaya Jn", "km": 457, "arr": "22:32", "dep": "22:35", "dayOffset": 0, "halt": true },
+        { "code": "DDU", "name": "Pt. DD Upadhyaya Jn", "km": 661, "arr": "00:43", "dep": "00:50", "dayOffset": 1, "halt": true },
+        { "code": "PRYJ", "name": "Prayagraj Jn", "km": 814, "arr": "02:40", "dep": "02:42", "dayOffset": 1, "halt": true },
+        { "code": "CNB", "name": "Kanpur Central", "km": 1008, "arr": "04:45", "dep": "04:50", "dayOffset": 1, "halt": true },
+        { "code": "ETW", "name": "Etawah Jn", "km": 1147, "arr": "06:10", "dep": "06:10", "dayOffset": 1, "halt": false },
+        { "code": "TDL", "name": "Tundla Jn", "km": 1239, "arr": "07:10", "dep": "07:10", "dayOffset": 1, "halt": false },
+        { "code": "ALJN", "name": "Aligarh Jn", "km": 1318, "arr": "08:05", "dep": "08:05", "dayOffset": 1, "halt": false },
+        { "code": "GZB", "name": "Ghaziabad Jn", "km": 1424, "arr": "09:25", "dep": "09:25", "dayOffset": 1, "halt": false },
+        { "code": "NDLS", "name": "New Delhi", "km": 1449, "arr": "10:05", "dep": null, "dayOffset": 1, "halt": true }
+      ]
+    },
+    {
+      "trainNo": "12559",
+      "name": "Shiv Ganga Express",
+      "corridorId": "prayagraj-kanpur-delhi",
+      "stops": [
+        { "code": "BNRS", "name": "Banaras (Varanasi)", "km": 0, "arr": null, "dep": "22:15", "dayOffset": 0, "halt": true },
+        { "code": "PRYJ", "name": "Prayagraj Jn", "km": 120, "arr": "00:25", "dep": "00:30", "dayOffset": 1, "halt": true },
+        { "code": "CNB", "name": "Kanpur Central", "km": 314, "arr": "02:45", "dep": "02:50", "dayOffset": 1, "halt": true },
+        { "code": "ETW", "name": "Etawah Jn", "km": 453, "arr": "04:20", "dep": "04:20", "dayOffset": 1, "halt": false },
+        { "code": "ALJN", "name": "Aligarh Jn", "km": 624, "arr": "06:20", "dep": "06:20", "dayOffset": 1, "halt": false },
+        { "code": "GZB", "name": "Ghaziabad Jn", "km": 730, "arr": "07:45", "dep": "07:45", "dayOffset": 1, "halt": false },
+        { "code": "NDLS", "name": "New Delhi", "km": 755, "arr": "08:30", "dep": null, "dayOffset": 1, "halt": true }
+      ]
+    },
+    {
+      "trainNo": "12011",
+      "name": "New Delhi - Kalka Shatabdi Express",
+      "corridorId": "delhi-chandigarh",
+      "stops": [
+        { "code": "NDLS", "name": "New Delhi", "km": 0, "arr": null, "dep": "07:40", "dayOffset": 0, "halt": true },
+        { "code": "PNP", "name": "Panipat Jn", "km": 90, "arr": "08:48", "dep": "08:50", "dayOffset": 0, "halt": true },
+        { "code": "UMB", "name": "Ambala Cantt Jn", "km": 199, "arr": "10:22", "dep": "10:24", "dayOffset": 0, "halt": true },
+        { "code": "CDG", "name": "Chandigarh Jn", "km": 266, "arr": "10:59", "dep": null, "dayOffset": 0, "halt": true }
+      ]
+    },
+    {
+      "trainNo": "12925",
+      "name": "Paschim Express",
+      "corridorId": "delhi-chandigarh",
+      "stops": [
+        { "code": "NDLS", "name": "New Delhi", "km": 0, "arr": null, "dep": "11:05", "dayOffset": 0, "halt": true },
+        { "code": "PNP", "name": "Panipat Jn", "km": 90, "arr": "12:33", "dep": "12:35", "dayOffset": 0, "halt": true },
+        { "code": "UMB", "name": "Ambala Cantt Jn", "km": 199, "arr": "14:30", "dep": "14:40", "dayOffset": 0, "halt": true },
+        { "code": "CDG", "name": "Chandigarh Jn", "km": 266, "arr": "15:23", "dep": null, "dayOffset": 0, "halt": true }
+      ]
+    }
   ]
 }

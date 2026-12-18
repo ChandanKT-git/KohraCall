@@ -1,6 +1,81 @@
 {
   "trains": [
-    { "trainNo": "12301", "name": "Howrah Rajdhani (fixture)", "stops": [{ "code": "HWH", "name": "Howrah" }, { "code": "CNB", "name": "Kanpur Central" }, { "code": "NDLS", "name": "New Delhi" }] }
+    {
+      "trainNo": "12417",
+      "name": "Prayagraj Express",
+      "stops": [
+        { "code": "PRYJ", "name": "Prayagraj Jn" },
+        { "code": "FTP", "name": "Fatehpur" },
+        { "code": "CNB", "name": "Kanpur Central" },
+        { "code": "ALJN", "name": "Aligarh Jn" },
+        { "code": "GZB", "name": "Ghaziabad Jn" },
+        { "code": "NDLS", "name": "New Delhi" }
+      ]
+    },
+    {
+      "trainNo": "12451",
+      "name": "Shram Shakti Express",
+      "stops": [
+        { "code": "CNB", "name": "Kanpur Central" },
+        { "code": "NDLS", "name": "New Delhi" }
+      ]
+    },
+    {
+      "trainNo": "12301",
+      "name": "Howrah - New Delhi Rajdhani Express",
+      "stops": [
+        { "code": "HWH", "name": "Howrah Jn" },
+        { "code": "DHN", "name": "Dhanbad Jn" },
+        { "code": "GAYA", "name": "Gaya Jn" },
+        { "code": "DDU", "name": "Pt. DD Upadhyaya Jn" },
+        { "code": "PRYJ", "name": "Prayagraj Jn" },
+        { "code": "CNB", "name": "Kanpur Central" },
+        { "code": "NDLS", "name": "New Delhi" }
+      ]
+    },
+    {
+      "trainNo": "12559",
+      "name": "Shiv Ganga Express",
+      "stops": [
+        { "code": "BNRS", "name": "Banaras (Varanasi)" },
+        { "code": "PRYJ", "name": "Prayagraj Jn" },
+        { "code": "CNB", "name": "Kanpur Central" },
+        { "code": "NDLS", "name": "New Delhi" }
+      ]
+    },
+    {
+      "trainNo": "12011",
+      "name": "New Delhi - Kalka Shatabdi Express",
+      "stops": [
+        { "code": "NDLS", "name": "New Delhi" },
+        { "code": "PNP", "name": "Panipat Jn" },
+        { "code": "UMB", "name": "Ambala Cantt Jn" },
+        { "code": "CDG", "name": "Chandigarh Jn" }
+      ]
+    },
+    {
+      "trainNo": "12925",
+      "name": "Paschim Express",
+      "stops": [
+        { "code": "NDLS", "name": "New Delhi" },
+        { "code": "PNP", "name": "Panipat Jn" },
+        { "code": "UMB", "name": "Ambala Cantt Jn" },
+        { "code": "CDG", "name": "Chandigarh Jn" }
+      ]
+    }
   ],
-  "scenarios": [{ "id": "kanpur-fog-night", "title": "Dense fog at Kanpur" }]
+  "scenarios": [
+    {
+      "id": "kanpur-fog-night",
+      "title": "Dense Kanpur-Etawah fog (12417 Prayagraj Exp -> 12011 Chandigarh Shatabdi)"
+    },
+    {
+      "id": "rajdhani-corridor-fog",
+      "title": "Howrah Rajdhani fog cascade (12301 -> 12925 Paschim Exp)"
+    },
+    {
+      "id": "shiv-ganga-amber",
+      "title": "Moderate morning fog (12559 Shiv Ganga Exp single leg)"
+    }
+  ]
 }

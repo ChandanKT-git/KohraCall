@@ -31,7 +31,7 @@ cd backend && uv sync && uv run pytest
 cd web && npm install && cp .env.example .env.local && npm run dev
 
 # infra (needs Docker for Python bundling and AWS credentials to deploy)
-cd infra && npm install && npx jest && npx cdk synth
+cd infra && npm install && npm test && npm run preflight
 npx cdk bootstrap && npx cdk deploy            # optional: -c modelId=<bedrock-model-or-profile-id>
 ```
 
@@ -43,4 +43,4 @@ npx cdk bootstrap && npx cdk deploy            # optional: -c modelId=<bedrock-m
 
 ## AI tools disclosure
 
-This project was planned and scaffolded with help from the Antigravity coding agent (Claude). All generated code is reviewed by the team. This section will list every AI tool used before submission.
+This project was planned and scaffolded with help from the Antigravity coding agent. All generated code is reviewed by the team. This section will list every AI tool used before submission.

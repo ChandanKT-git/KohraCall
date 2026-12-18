@@ -1,0 +1,28 @@
+{
+  "_note": "Moderate shallow-to-medium fog single-train trip producing an AMBER pickup shift without a missed connection.",
+  "id": "shiv-ganga-amber",
+  "title": "Moderate morning fog (12559 Shiv Ganga Exp single leg)",
+  "defaultDate": "2026-12-18",
+  "defaultPickupMinutes": 35,
+  "legs": [
+    { "trainNo": "12559", "from": "BNRS", "to": "NDLS", "date": "2026-12-18" }
+  ],
+  "reports": [
+    {
+      "trainNo": "12559",
+      "station": "CNB",
+      "reportedDelayMin": 28,
+      "at": "2026-12-19T03:18:00+05:30",
+      "note": "Departed Kanpur Central 28 min late in moderate river-belt mist"
+    }
+  ],
+  "visibilityOverrides": {
+    "BNRS": 550,
+    "PRYJ": 380,
+    "CNB": 240,
+    "ETW": 180,
+    "ALJN": 280,
+    "GZB": 600,
+    "NDLS": 750
+  }
+}

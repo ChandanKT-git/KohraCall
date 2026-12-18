@@ -8,6 +8,7 @@ __pycache__/
 .env.local
 .DS_Store
 infra/cdk.out/
+infra/cdk-outputs.json
 web/.next/
 web/out/
 .taste-skill/chrome-*

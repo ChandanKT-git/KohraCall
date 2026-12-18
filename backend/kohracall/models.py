@@ -83,3 +83,24 @@ class BriefingResult(Model):
     script: Script | None = None
     audio: Script | None = None
     error: str | None = None
+
+
+class StopSummary(Model):
+    code: str
+    name: str
+
+
+class TrainSummary(Model):
+    train_no: str
+    name: str
+    stops: list[StopSummary]
+
+
+class ScenarioSummary(Model):
+    id: str
+    title: str
+
+
+class TrainCatalog(Model):
+    trains: list[TrainSummary]
+    scenarios: list[ScenarioSummary]

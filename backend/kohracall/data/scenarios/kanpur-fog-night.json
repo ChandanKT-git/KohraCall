@@ -1,0 +1,40 @@
+{
+  "_note": "Simulated dense winter fog night on the Kanpur-Etawah-Aligarh trunk. Upstream train delays are simulated for the hackathon demo and labeled as such in the UI.",
+  "id": "kanpur-fog-night",
+  "title": "Dense Kanpur-Etawah fog (12417 Prayagraj Exp -> 12011 Chandigarh Shatabdi)",
+  "defaultDate": "2026-12-18",
+  "defaultPickupMinutes": 40,
+  "legs": [
+    { "trainNo": "12417", "from": "PRYJ", "to": "NDLS", "date": "2026-12-18" },
+    { "trainNo": "12011", "from": "NDLS", "to": "CDG", "date": "2026-12-19" }
+  ],
+  "reports": [
+    {
+      "trainNo": "12417",
+      "station": "CNB",
+      "reportedDelayMin": 68,
+      "at": "2026-12-19T01:38:00+05:30",
+      "note": "Departed Kanpur Central 68 min late after fog caution blocks past Fatehpur"
+    },
+    {
+      "trainNo": "12451",
+      "station": "ETW",
+      "reportedDelayMin": 54,
+      "at": "2026-12-19T02:19:00+05:30",
+      "note": "Lead corridor train 12451 running under 60 km/h fog-safe speed cap near Etawah"
+    }
+  ],
+  "visibilityOverrides": {
+    "PRYJ": 140,
+    "FTP": 65,
+    "CNB": 40,
+    "ETW": 45,
+    "TDL": 110,
+    "ALJN": 160,
+    "GZB": 320,
+    "NDLS": 420,
+    "PNP": 480,
+    "UMB": 650,
+    "CDG": 900
+  }
+}

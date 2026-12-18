@@ -5,7 +5,10 @@
     "build": "tsc",
     "watch": "tsc -w",
     "test": "jest",
-    "cdk": "cdk"
+    "cdk": "cdk",
+    "bootstrap": "cdk bootstrap",
+    "deploy": "cdk deploy --require-approval never --outputs-file cdk-outputs.json",
+    "preflight": "bash scripts/aws-preflight.sh"
   },
   "devDependencies": {
     "@swc/core": "^1.15.0",

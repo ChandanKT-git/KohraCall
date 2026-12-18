@@ -2,25 +2,91 @@
   "id": "fixture-red",
   "status": "done",
   "steps": [
-    { "n": 1, "kind": "tool", "title": "get_schedule 12301", "detail": "Illustrative fixture step", "source": "schedule", "ms": 12, "at": "2026-12-19T00:30:00+05:30" },
-    { "n": 2, "kind": "tool", "title": "get_corridor_fog", "detail": "Illustrative fixture step", "source": "open-meteo", "ms": 340, "at": "2026-12-19T00:30:01+05:30" },
-    { "n": 3, "kind": "tool", "title": "get_upstream_reports", "detail": "Illustrative fixture step", "source": "scenario", "ms": 25, "at": "2026-12-19T00:30:01+05:30" },
-    { "n": 4, "kind": "tool", "title": "compute_cascade", "detail": "Illustrative fixture step", "source": "schedule", "ms": 4, "at": "2026-12-19T00:30:02+05:30" },
-    { "n": 5, "kind": "tool", "title": "assess_connection", "detail": "Illustrative fixture step", "source": "schedule", "ms": 3, "at": "2026-12-19T00:30:02+05:30" },
-    { "n": 6, "kind": "reasoning", "title": "Agent summary", "detail": "Illustrative fixture step", "source": "bedrock", "ms": 4200, "at": "2026-12-19T00:30:06+05:30" },
-    { "n": 7, "kind": "verdict", "title": "Verdict RED", "detail": "Illustrative fixture step", "ms": 1, "at": "2026-12-19T00:30:06+05:30" },
-    { "n": 8, "kind": "audio", "title": "Polly briefing en-IN + hi-IN", "detail": "Illustrative fixture step", "source": "polly", "ms": 900, "at": "2026-12-19T00:30:07+05:30" }
+    {
+      "n": 1,
+      "kind": "tool",
+      "title": "get_schedule 12417 & 12011",
+      "detail": "Loaded 12417 Prayagraj Express (PRYJ 22:10 -> NDLS 07:00) and onward 12011 Kalka Shatabdi (NDLS 07:40 -> CDG 10:59).",
+      "source": "schedule",
+      "ms": 8,
+      "at": "2026-12-19T01:45:00+05:30"
+    },
+    {
+      "n": 2,
+      "kind": "tool",
+      "title": "get_corridor_fog prayagraj-kanpur-delhi",
+      "detail": "Dense fog pocket: CNB 40m, ETW 45m, TDL 110m, ALJN 160m; improving to 320m at GZB and 420m at NDLS.",
+      "source": "scenario",
+      "ms": 210,
+      "at": "2026-12-19T01:45:01+05:30"
+    },
+    {
+      "n": 3,
+      "kind": "tool",
+      "title": "get_upstream_reports 12417",
+      "detail": "Simulated demo report: 12417 departed Kanpur Central (CNB) +68m late; lead corridor train 12451 at Etawah +54m.",
+      "source": "scenario",
+      "ms": 18,
+      "at": "2026-12-19T01:45:01+05:30"
+    },
+    {
+      "n": 4,
+      "kind": "tool",
+      "title": "compute_cascade 12417 PRYJ->NDLS",
+      "detail": "12417 (PRYJ->NDLS): upstream +68m at CNB, +76m fog penalty (min visibility 40m near CNB), -9m slack recovery => +135m total (07:00 -> 09:15).",
+      "source": "schedule",
+      "ms": 5,
+      "at": "2026-12-19T01:45:02+05:30"
+    },
+    {
+      "n": 5,
+      "kind": "tool",
+      "title": "assess_connection NDLS -> 12011",
+      "detail": "12417 predicted at NDLS 09:15 vs 12011 departure 07:40 (-115m buffer after 20m transfer) => HIGH risk.",
+      "source": "schedule",
+      "ms": 3,
+      "at": "2026-12-19T01:45:02+05:30"
+    },
+    {
+      "n": 6,
+      "kind": "reasoning",
+      "title": "Strands + Bedrock cascade synthesis",
+      "detail": "Synthesized pickup shift and connection fallback from deterministic corridor numbers.",
+      "source": "bedrock",
+      "ms": 1850,
+      "at": "2026-12-19T01:45:04+05:30"
+    },
+    {
+      "n": 7,
+      "kind": "verdict",
+      "title": "Verdict RED",
+      "detail": "Arrival shifts 07:00 -> 09:15 (+135m); 12011 Kalka Shatabdi connection risk HIGH.",
+      "ms": 2,
+      "at": "2026-12-19T01:45:04+05:30"
+    },
+    {
+      "n": 8,
+      "kind": "audio",
+      "title": "Polly Kajal neural briefing (en-IN + hi-IN)",
+      "detail": "Generated bilingual audio tracks.",
+      "source": "polly",
+      "ms": 920,
+      "at": "2026-12-19T01:45:05+05:30"
+    }
   ],
   "verdict": {
     "level": "RED",
-    "headline": "Don't leave for New Delhi station yet",
-    "scheduledArrival": "2026-12-19T05:10:00+05:30",
-    "predictedArrival": "2026-12-19T07:45:00+05:30",
-    "delayMinutes": 155,
-    "connection": { "trainNo": "12045", "bufferMinutes": -25, "risk": "HIGH" },
-    "pickupAdvice": "Leave home at 06:50, not 04:30.",
-    "confidence": "medium"
+    "headline": "Don't leave for New Delhi yet — fog near CNB shifts 12417 arrival from 07:00 to 09:15; connection 12011 risk is HIGH.",
+    "scheduledArrival": "2026-12-19T07:00:00+05:30",
+    "predictedArrival": "2026-12-19T09:15:00+05:30",
+    "delayMinutes": 135,
+    "connection": { "trainNo": "12011", "bufferMinutes": -115, "risk": "HIGH" },
+    "pickupAdvice": "Leave home at 08:35, not 06:20 (40 min drive for 09:15 arrival at New Delhi).",
+    "confidence": "high"
   },
-  "script": { "en": "Fixture English script.", "hi": "फिक्स्चर हिंदी स्क्रिप्ट।" },
+  "script": {
+    "en": "KohraCall Red Alert for 12417 Prayagraj Express. Dense 40 metre fog between Kanpur and Etawah adds 76 minutes on top of a 68 minute upstream delay. Arrival at New Delhi shifts from 7:00 AM to 9:15 AM. Your 7:40 AM Kalka Shatabdi connection will be missed. For station pickup, leave home around 8:35 AM instead of 6:20 AM.",
+    "hi": "कोहरा-कॉल रेड अलर्ट: ट्रेन 12417 प्रयागराज एक्सप्रेस कानपुर और इटावा के बीच घने कोहरे के कारण 135 मिनट देरी से चल रही है। नई दिल्ली आगमन सुबह 7:00 बजे के बजाय 9:15 बजे संभावित है। सुबह 7:40 की कालका शताब्दी कनेक्टिंग ट्रेन छूटने का जोखिम अधिक है। पिकअप के लिए घर से सुबह 6:20 के बजाय 8:35 बजे निकलें।"
+  },
   "audio": { "en": "", "hi": "" }
 }

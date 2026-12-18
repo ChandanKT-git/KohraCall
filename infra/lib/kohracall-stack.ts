@@ -18,7 +18,15 @@ export class KohraCallStack extends cdk.Stack {
   constructor(scope: Construct, id: string, props?: cdk.StackProps) {
     super(scope, id, props);
 
-    const modelId = this.node.tryGetContext('modelId') ?? 'us.anthropic.claude-haiku-4-5-20251001-v1:0';
+    const profilePrefix =
+      !cdk.Token.isUnresolved(this.region) && this.region.startsWith('ap-')
+        ? 'apac'
+        : !cdk.Token.isUnresolved(this.region) && this.region.startsWith('eu-')
+          ? 'eu'
+          : 'us';
+    const modelId =
+      this.node.tryGetContext('modelId') ??
+      `${profilePrefix}.amazon.nova-pro-v1:0`;
 
     const table = new dynamodb.TableV2(this, 'Table', {
       partitionKey: { name: 'PK', type: dynamodb.AttributeType.STRING },

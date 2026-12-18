@@ -1,0 +1,30 @@
+{
+  "_note": "Simulated dense fog on the Howrah-New Delhi Rajdhani trunk breaking an onward Chandigarh connection.",
+  "id": "rajdhani-corridor-fog",
+  "title": "Howrah Rajdhani fog cascade (12301 -> 12925 Paschim Exp)",
+  "defaultDate": "2026-12-18",
+  "defaultPickupMinutes": 45,
+  "legs": [
+    { "trainNo": "12301", "from": "HWH", "to": "NDLS", "date": "2026-12-18" },
+    { "trainNo": "12925", "from": "NDLS", "to": "CDG", "date": "2026-12-19" }
+  ],
+  "reports": [
+    {
+      "trainNo": "12301",
+      "station": "CNB",
+      "reportedDelayMin": 72,
+      "at": "2026-12-19T06:02:00+05:30",
+      "note": "12301 departed Kanpur Central 72 min late after night fog from DDU to Prayagraj"
+    }
+  ],
+  "visibilityOverrides": {
+    "DDU": 90,
+    "PRYJ": 70,
+    "CNB": 45,
+    "ETW": 40,
+    "TDL": 85,
+    "ALJN": 150,
+    "GZB": 300,
+    "NDLS": 450
+  }
+}
