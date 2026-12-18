@@ -1,53 +1,132 @@
-# KohraCall — Build Progress & Context Handover
+# KohraCall — Master Progress & Team Handover Tracker
 
-> **Purpose:** Single source of truth across chat sessions and teammates. Update this file at every phase checkpoint before committing.
+> **Single source of truth across chat sessions and teammates.**
+> Read [`AGENTS.md`](./AGENTS.md) for architecture & coding rules, and update this checklist at every phase checkpoint before committing.
 
 ## Hackathon Context & Constraints
-- **Event:** WeMakeDevs × AWS Winter Hacks (Dec 17, 08:00 IST – Dec 20, 23:59 IST, 2026).
-- **Commit window rule:** Repo must **only** contain commits between Dec 17 08:00 IST and Dec 20 23:59 IST.
-- **AI disclosure rule:** Disclose all AI coding tools used in `README.md` and final submission writeup.
-- **Owner split:** Current lane = **Backend & AWS Infra** first; **Frontend** (`/design-taste-frontend` departure-board UI in `web/`) follows against `contract/`.
+- **Event:** WeMakeDevs × AWS Winter Hacks (Dec 17, 08:00 IST – Dec 20, 23:59 IST, 2026; feature freeze target **Dec 20, 18:00 IST**).
+- **Commit window rule:** Repo must **only** contain commits made between Dec 17 08:00 IST and Dec 20 23:59 IST.
+- **AI disclosure rule:** Disclose all AI coding tools used by both teammates in [`README.md`](./README.md) and the submission writeup.
+- **Parallel team split (active after Phase 1):**
+  - **Backend & AWS Deploy Lane (Phases 2–5):** `backend/` + `cdk deploy` in `infra/`
+  - **Frontend Departure-Board UI Lane (Phases 6–7):** `web/` (using `/design-taste-frontend` against `contract/fixtures/`)
+  - **Convergence & Ship (Phases 8–9):** Both teammates
 
-## Verified AWS Environment (`npm --prefix infra run preflight`)
-- **Account / IAM:** `325054522331` (`arn:aws:iam::325054522331:user/kohracall`)
-- **Region:** `us-east-1`
-- **CDK Bootstrap:** `CDKToolkit` stack present in `325054522331/us-east-1`
-- **Amazon Polly:** Neural bilingual voice `Kajal` (`en-IN` + `hi-IN`) verified `OK`
+## Verified AWS Environment (`cd infra && npm run preflight`)
+- **Account / Region:** `325054522331` / `us-east-1` (`CDKToolkit` already bootstrapped)
+- **Amazon Polly:** Neural bilingual voice `Kajal` (`en-IN` + `hi-IN`) — **OK**
 - **Amazon Bedrock:**
-  - `us.amazon.nova-pro-v1:0` — **OK** (~660 ms latency; set as default `MODEL_ID` in `infra/lib/kohracall-stack.ts`)
+  - `us.amazon.nova-pro-v1:0` — **OK** (~660 ms; set as default `MODEL_ID` in `infra/lib/kohracall-stack.ts`)
   - `us.amazon.nova-lite-v1:0` — **OK** (fast fallback)
   - `us.anthropic.claude-haiku-4-5-20251001-v1:0` — unavailable unless Anthropic FTU form is submitted
-- **Lambda Bundling:** `Architecture.X86_64` (`python3.12`) via `@aws-cdk/aws-lambda-python-alpha` (host is `x86_64` Linux without `aarch64` binfmt).
-
-## Core Architectural Invariants
-1. **Deterministic numbers, agentic reasoning:** All delay minutes, predicted arrival timestamps, connection buffers, pickup times, and `GREEN`/`AMBER`/`RED` verdict levels come from `backend/kohracall/cascade.py`. The Strands agent calls deterministic tools and writes the explanation + bilingual (`en-IN` + `hi-IN`) script; it never invents times.
-2. **Async worker + live step timeline:** `POST /briefings` returns `202 { briefingId }` and invokes `worker` asynchronously. `worker` appends `STEP#<nn>` items to DynamoDB as tools run so `GET /briefings/{id}` renders a live reasoning timeline and avoids API Gateway's 29 s timeout.
-3. **Data honesty:** Visibility comes live from Open-Meteo (cached in DynamoDB per station-hour), schedules are curated real IRCTC/NTES timetables, and demo upstream train delays are scenario-injected and explicitly labeled simulated.
-4. **Contract lock:** `contract/types.ts` and `backend/kohracall/models.py` must stay 1:1 compatible (`camelCase` on wire).
+- **Lambda Bundling:** `python3.12` on `Architecture.X86_64` via Docker (`@aws-cdk/aws-lambda-python-alpha`).
 
 ---
 
-## Backend Phase Roadmap & Checkpoints
+## Full 10-Phase Project Roadmap (Phases 0–9)
+
+### Foundation (Completed)
 
 - [x] **Phase 0 — Monorepo Scaffold & AWS Preflight**
   - Initial commit `6efe270` (`contract/`, `backend/`, `infra/`, `web/`, `data/`, `amplify.yml`).
-  - AWS CLI v2 installed (`~/.local/bin/aws`), `infra/scripts/aws-preflight.sh` added, default `MODEL_ID` set to `us.amazon.nova-pro-v1:0`.
+  - Installed AWS CLI v2, added `infra/scripts/aws-preflight.sh`, configured `MODEL_ID` default to `us.amazon.nova-pro-v1:0`.
 - [x] **Phase 1 — Curated Rail Data + Deterministic Cascade Engine**
-  - Bundled 6 real IRCTC/NTES trains (`12417`, `12451`, `12301`, `12559`, `12011`, `12925`), 16 trunk stations with lat/lon coordinates, and 3 demo scenarios (`kanpur-fog-night` RED 2-leg, `rajdhani-corridor-fog` RED 2-leg, `shiv-ganga-amber` AMBER 1-leg) in `backend/kohracall/data/` (mirrored to `data/`).
-  - Implemented `backend/kohracall/catalog.py` + `backend/kohracall/cascade.py` (FSD visibility speed caps `<50m -> 60 km/h`, `<200m -> 75 km/h`, `<500m -> 100 km/h`, slack recovery, next-day boarding resolution, 2-leg connection buffer & risk, deterministic pickup advice).
-  - Synced `contract/fixtures/{trains,briefing-red,briefing-running}.json` verbatim with deterministic output.
-  - Verified: `13 passed` in `pytest`, `ruff check` clean, `infra` Jest `2 passed`, `web` static export build clean.
-- [ ] **Phase 2 — DynamoDB Single-Table Store + Open-Meteo Fog Client** *(NEXT)*
-  - Files: `backend/kohracall/store.py`, `backend/kohracall/fog.py`, `backend/tests/test_store_and_fog.py`.
+  - Added 6 real IRCTC/NTES schedules (`12417`, `12451`, `12301`, `12559`, `12011`, `12925`), 16 stations with lat/lon coordinates, and 3 fog scenarios (`kanpur-fog-night` RED 2-leg, `rajdhani-corridor-fog` RED 2-leg, `shiv-ganga-amber` AMBER 1-leg) in `backend/kohracall/data/` (mirrored in `data/`).
+  - Implemented `backend/kohracall/catalog.py` and `backend/kohracall/cascade.py`.
+  - Synced `contract/fixtures/{trains,briefing-red,briefing-running}.json` verbatim with deterministic cascade output.
+  - Verified: `13 passed` in `pytest`, `ruff` clean, `infra` Jest `2 passed`, `web` static export build clean.
+
+---
+
+### Backend & AWS Infra Lane (Phases 2–5 — Teammate Handover)
+
+> **Handover instructions for Backend Teammate:**
+> 1. Read [`AGENTS.md`](./AGENTS.md) + [`contract/api.md`](./contract/api.md) + [`backend/kohracall/models.py`](./backend/kohracall/models.py).
+> 2. Only edit files under `backend/` (and `PROGRESS.md`). Do **not** alter wire field names in `models.py` so `web/` integrates cleanly.
+> 3. Run `cd backend && uv sync && uv run pytest -q && uv run ruff check .` after every phase and commit phase-by-phase.
+
+- [ ] **Phase 2 — DynamoDB Single-Table Store + Open-Meteo Fog Client**
+  - **`backend/kohracall/store.py`:** Implement `boto3` DynamoDB helpers against `os.environ["TABLE_NAME"]` using the exact `PK`/`SK` schema in `AGENTS.md`:
+    - `create_briefing(briefing_id, request_dict)` → writes `BRIEF#<id> / META` (`status="running"`, `expiresAt` +24h).
+    - `append_step(briefing_id, step: Step)` → writes `BRIEF#<id> / STEP#<nn>` (`STEP#01`, `STEP#02`, …).
+    - `complete_briefing(briefing_id, verdict, script, audio_keys)` and `fail_briefing(briefing_id, error_msg)`.
+    - `get_briefing(briefing_id)` → single `Query` on `PK = BRIEF#<id>`, assembling `META` + sorted `STEP#*` into `BriefingResult`.
+    - `get_cached_fog(station_code, hour_iso)` / `put_cached_fog(station_code, hour_iso, visibility_m)` (`CORRIDOR#<station> / FOG#<YYYY-MM-DDTHH>`, +3h TTL).
+    - `save_watch(briefing_id, request_dict, last_verdict, email)`, `list_watches()`, and `try_record_alert(briefing_id, level)` (conditional `PutItem` with `ConditionExpression="attribute_not_exists(PK)"` for SNS dedup).
+  - **`backend/kohracall/fog.py`:**
+    - If `scenario_id` is set, return `get_scenario(scenario_id).visibility_overrides` (falling back to live/default for stations not overridden).
+    - For custom trips, check DynamoDB fog cache first; on miss, fetch Open-Meteo (`https://api.open-meteo.com/v1/forecast?latitude=...&longitude=...&hourly=visibility&timezone=Asia/Kolkata`, `httpx` timeout `3.0s`), cache in DynamoDB, and fall back to `2000.0` m clear visibility if Open-Meteo errors so custom requests never crash.
+  - **Tests:** `backend/tests/test_store_and_fog.py` (mocked `boto3` / `httpx`).
+
 - [ ] **Phase 3 — Strands Agent (Bedrock Nova Pro) + Polly `Kajal` Bilingual Voice**
-  - Files: `backend/kohracall/agent.py`, `backend/kohracall/voice.py`, `backend/tests/test_agent_and_voice.py`.
-- [ ] **Phase 4 — Lambda Handlers (`api`, `worker`, `corridor_check`)**
-  - Files: `backend/handlers/api.py`, `backend/handlers/worker.py`, `backend/handlers/corridor_check.py`, `backend/tests/test_handlers.py`.
-- [ ] **Phase 5 — Live AWS Deploy (`cdk deploy`) & End-to-End Smoke Verification**
-  - Deploy `KohraCallStack`, record stack outputs (`ApiUrl`, `TableName`, `AudioBucketName`, `AlertsTopicArn`) below, verify live `POST /briefings` -> `GET /briefings/{id}` -> Polly `.mp3` playback + CloudWatch logs + `corridor_check`.
+  - **`backend/kohracall/agent.py`:**
+    - Build a Strands `Agent(model=BedrockModel(model_id=os.environ.get("MODEL_ID", "us.amazon.nova-pro-v1:0"), temperature=0.2), tools=[...])`.
+    - Expose 5 `@tool` functions wrapping `catalog.py`, `fog.py`, and `cascade.py`: `get_schedule`, `get_corridor_fog`, `get_upstream_reports`, `compute_cascade`, `assess_connection`. Each tool logs its execution duration (`ms`) via `store.append_step(...)`.
+    - Request structured output (`headline`, `script_en` ≤ 70 words, `script_hi` Devanagari ≤ 70 words) instructing the model to quote exact times/delays from `compute_cascade` / `assess_connection`.
+    - Re-compute final `VerdictResult` from `cascade.evaluate_trip(...)` (replacing `headline` only if the LLM's headline contains the exact predicted arrival `HH:MM`, else keeping `cascade.default_headline(...)`).
+    - **Fallback:** If Bedrock raises any exception, log a fallback `reasoning` step and generate clean deterministic English + Hindi scripts from `TripEvaluation`.
+  - **`backend/kohracall/voice.py`:**
+    - Call `polly.synthesize_speech(Engine="neural", VoiceId="Kajal", OutputFormat="mp3", LanguageCode="en-IN" | "hi-IN", Text=...)` for both scripts.
+    - Upload MP3 bytes to `s3://$AUDIO_BUCKET/audio/<briefing_id>/en.mp3` and `hi.mp3`.
+    - Helper `presign_audio_urls(audio_keys)` returning 1-hour presigned `get_object` URLs (`{"en": url, "hi": url}`).
+  - **Tests:** `backend/tests/test_agent_and_voice.py` (verify tool step logging, Bedrock failure fallback, and Polly/S3 calls).
+
+- [ ] **Phase 4 — Lambda Handlers (`api.py`, `worker.py`, `corridor_check.py`)**
+  - **`backend/handlers/api.py`:**
+    - `GET /trains` → `200` `get_train_catalog().model_dump(by_alias=True)`.
+    - `POST /briefings` → parse & validate `BriefingRequest` (if `mode == "scenario"` and `legs` omitted/default, allow scenario defaults or validate provided legs), generate `briefing_id` (`uuid4().hex[:12]`), `store.create_briefing(...)`, if `alert.email` provided save watch + `sns.subscribe`, async-invoke `WORKER_FUNCTION_NAME` (`InvocationType="Event"`), return `202 {"briefingId": briefing_id}`.
+    - `GET /briefings/{id}` → `store.get_briefing(id)` (`404` if missing), attach fresh presigned audio URLs if `audioKeys` exist, return `200` `BriefingResult.model_dump(by_alias=True, exclude_none=True)`.
+    - `POST /briefings/{id}/watch` → validate `{"email": ...}`, save watch + `sns.subscribe(TopicArn=ALERTS_TOPIC_ARN, Protocol="email", Endpoint=email)`, return `202 {"subscribed": True}`.
+  - **`backend/handlers/worker.py`:**
+    - Structured JSON logs to stdout (CloudWatch) with `briefingId`, step count, and latencies.
+    - Run `agent.run_briefing(...)`, then `voice.synthesize(...)` (if Polly fails, still mark briefing `done` with empty audio URLs rather than losing the verdict!), `store.complete_briefing(...)`; on unhandled error call `store.fail_briefing(...)`.
+  - **`backend/handlers/corridor_check.py`:**
+    - Triggered every 15 min by EventBridge Scheduler: refresh Open-Meteo visibility for trunk stations, re-run `cascade.evaluate_trip` (no LLM cost) on active `TRIP#* / WATCH` items, and if verdict worsened (e.g. `GREEN -> AMBER/RED` or `AMBER -> RED`) and `store.try_record_alert(id, new_level)` succeeds, publish an alert to `ALERTS_TOPIC_ARN`.
+  - **Tests:** `backend/tests/test_handlers.py` verifying every route response parses cleanly with `kohracall.models`.
+
+- [ ] **Phase 5 — Live AWS Deploy & End-to-End Backend Smoke Test**
+  - Run `cd infra && npm run preflight && npx cdk deploy --outputs-file cdk-outputs.json`.
+  - Record `ApiUrl`, `TableName`, `AudioBucketName`, `AlertsTopicArn` in **Live Deployed Stack Outputs** below.
+  - Smoke-test with `curl`:
+    1. `GET $API/trains` returns 6 trains & 3 scenarios.
+    2. `POST $API/briefings` with `kanpur-fog-night` returns `202 { briefingId }`.
+    3. Poll `GET $API/briefings/<id>` until `status == "done"`, verify `verdict.level == "RED"`, `steps.length >= 6`, and download both `audio.en` and `audio.hi` MP3s (`file hi.mp3` -> MPEG audio).
+    4. Check CloudWatch `/aws/lambda/...WorkerFn...` logs and invoke `CorridorCheckFn` once via `aws lambda invoke`.
+
+---
+
+### Frontend Departure-Board UI Lane (Phases 6–7)
+
+- [ ] **Phase 6 — Frontend Departure-Board UI (`/design-taste-frontend`)**
+  - Apply `/design-taste-frontend` (`kind = software`, railway departure-board palette: `#0d0f0c` board black, `#f3efe4` warm paper, `#f2a900` amber numerals, emerald/amber/crimson verdict plates, Noto Sans Devanagari for Hindi).
+  - Build hero `app-frame` (1-click **Try Live Fog Scenario** + custom 1/2-leg trip form with pickup minutes & optional email), split-flap `VerdictPlate`, bilingual `AudioBriefing` player (`English / हिन्दी`), live-filling `ReasoningTimeline`, and AWS `ArchitectureCard`.
+  - Simulate progressive step arrival in mock mode (`NEXT_PUBLIC_USE_MOCK=1`) using `contract/fixtures/briefing-running.json` → `briefing-red.json`.
+
+- [ ] **Phase 7 — Design Gate Verification & Live API Wiring**
+  - Implement `pollBriefing(id, onUpdate, signal)` (~1 s interval + timeout/error states) in `web/lib/api.ts`.
+  - Run `cd web && npm run build && npm run lint` (`web/out`).
+  - Run `/design-taste-frontend` checks (`copy-lint.mjs`, `consistency.mjs`, `layout/check.mjs`, `perf.mjs`, `gate.mjs`) across `1440`, `768`, `390`, documenting any functional-app waivers in `.taste-skill/waivers.json`.
+  - Point `NEXT_PUBLIC_API_URL` at Phase 5's `ApiUrl` (`NEXT_PUBLIC_USE_MOCK=0`) and verify live browser flow + audio playback.
+
+---
+
+### Shared Convergence & Submission (Phases 8–9)
+
+- [ ] **Phase 8 — AWS Amplify Hosting & Production Hardening**
+  - Connect GitHub repo in AWS Amplify Console (uses root `amplify.yml`, `appRoot: web`, `baseDirectory: out`) with env vars `NEXT_PUBLIC_API_URL` and `NEXT_PUBLIC_USE_MOCK=0`.
+  - Lock down API Gateway CORS (`npx cdk deploy -c allowOrigins=https://<amplify-domain>,http://localhost:3000`).
+  - Test full public Amplify URL end-to-end (no login gate, 1-click scenario, custom clear GREEN trip, Hindi + English audio, SNS email watch).
+
+- [ ] **Phase 9 — Freeze, Demo Video & Final Submission (by Dec 20, 22:00 IST)**
+  - Feature freeze by **Dec 20, 18:00 IST**.
+  - Record 90-second demo video + screenshots (Amplify UI + CloudWatch/DynamoDB trace proof for judges).
+  - Finalize `README.md` (live demo URL, architecture diagram, data honesty note, complete **AI tools disclosure** for both teammates).
+  - Audit `git log --format="%h %ad %an: %s" --date=iso` to verify every commit is within Dec 17 08:00 IST – Dec 20 23:59 IST and both teammates' commits are pushed.
+
+---
 
 ## Live Deployed Stack Outputs
-*(Populated in Phase 5)*
+*(Populated in Phase 5 after `npx cdk deploy`)*
 - `ApiUrl`: TBD
 - `TableName`: TBD
 - `AudioBucketName`: TBD
