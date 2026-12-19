@@ -1287,3 +1287,44 @@ def test_corridor_check_handles_sns_publish_failure(
     assert ("ALERT#b1#AMBER", "SENT") in fake_table.items
     watches = store.list_watches()
     assert store.verdict_level(watches[0]["lastVerdict"]) == "AMBER"
+
+
+def test_post_briefings_and_watch_reject_malformed_email(
+    fake_table: FakeTable,
+    api_clients: tuple[FakeLambda, FakeSns],
+) -> None:
+    fake_lambda, fake_sns = api_clients
+    bad_post = api.handler(
+        _api_event("POST", "/briefings", body={**KANPUR_REQUEST, "alert": {"email": "not-an-email"}}),
+        None,
+    )
+    assert bad_post["statusCode"] == 400
+    assert _body(bad_post) == {"error": "Invalid email address"}
+    assert fake_sns.subscriptions == []
+    assert fake_lambda.invocations == []
+    assert store.list_watches() == []
+
+    store.create_briefing("b-email", KANPUR_REQUEST)
+    bad_watch = api.handler(
+        _api_event("POST", "/briefings/b-email/watch", body={"email": "not-an-email"}),
+        None,
+    )
+    assert bad_watch["statusCode"] == 400
+    assert _body(bad_watch) == {"error": "Invalid email address"}
+    assert fake_sns.subscriptions == []
+    assert store.list_watches() == []
+
+
+def test_get_briefing_running_skips_redundant_meta_read(
+    fake_table: FakeTable,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    store.create_briefing("b-run", KANPUR_REQUEST)
+
+    def fail_meta_read(briefing_id: str) -> None:
+        raise AssertionError("get_briefing_meta should not be called while running")
+
+    monkeypatch.setattr(store, "get_briefing_meta", fail_meta_read)
+    resp = api.handler(_api_event("GET", "/briefings/b-run"), None)
+    assert resp["statusCode"] == 200
+    assert _body(resp)["status"] == "running"

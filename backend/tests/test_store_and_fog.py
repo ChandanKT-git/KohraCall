@@ -501,3 +501,42 @@ def test_visibility_for_request_propagates_force_refresh(
     visibility = fog.visibility_for_request(request, force_refresh=True)
     assert set(visibility.values()) == {120.0}
     assert calls and all(flag is True for _, flag in calls)
+
+
+def test_intermediate_boarding_fetches_upstream_origin_fog(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    request = BriefingRequest.model_validate(
+        {
+            "mode": "custom",
+            "legs": [{"trainNo": "12301", "from": "CNB", "to": "NDLS", "date": "2026-12-19"}],
+            "pickup": {"travelMinutes": 40},
+        }
+    )
+    codes = fog.stations_for_legs(request.legs)
+    assert codes[0] == "HWH"
+    assert "CNB" in codes
+    assert codes[-1] == "NDLS"
+
+    seen: dict[str, str] = {}
+
+    def fake_station_visibility(
+        code: str, at_iso: str, scenario_id: str | None = None, **kwargs: Any
+    ) -> float:
+        seen[code] = at_iso
+        return 100.0
+
+    monkeypatch.setattr(fog, "station_visibility", fake_station_visibility)
+    visibility = fog.visibility_for_legs(request.legs)
+    assert "HWH" in visibility and "CNB" in visibility and "NDLS" in visibility
+    # Boarding 12301 at CNB on Dec 19 (dayOffset=1) => HWH departure (dayOffset=0) is Dec 18
+    assert seen["HWH"].startswith("2026-12-18T16:50")
+    assert seen["CNB"].startswith("2026-12-19T04:50")
+    assert seen["NDLS"].startswith("2026-12-19T10:05")
+
+
+def test_store_dump_converts_floats_to_decimal() -> None:
+    from decimal import Decimal
+
+    dumped = store._dump({"nested": [{"vis": 42.5, "ok": True}], "ratio": 0.25})
+    assert dumped == {"nested": [{"vis": Decimal("42.5"), "ok": True}], "ratio": Decimal("0.25")}

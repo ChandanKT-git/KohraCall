@@ -12,6 +12,7 @@ import base64
 import json
 import logging
 import os
+import re
 import uuid
 from datetime import date
 from typing import Any
@@ -25,6 +26,8 @@ from kohracall.catalog import get_scenario, get_train, get_train_catalog
 from kohracall.models import BriefingAccepted, BriefingRequest, Script
 
 logger = logging.getLogger(__name__)
+
+EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
 _CLIENTS: dict[str, Any] = {}
 
@@ -110,6 +113,9 @@ def _validate_request(request: BriefingRequest) -> None:
         if not request.scenario_id:
             raise ValueError("scenarioId is required when mode is scenario")
         get_scenario(request.scenario_id)
+
+    if request.alert and request.alert.email and not EMAIL_RE.match(request.alert.email):
+        raise ValueError("Invalid email address")
 
     for leg in request.legs:
         train = get_train(leg.train_no)
@@ -234,15 +240,15 @@ def _get_briefing(event: dict[str, Any], parts: list[str]) -> dict[str, Any]:
     if result is None:
         return _response(404, {"error": f"Briefing {briefing_id} not found"})
 
-    meta = store.get_briefing_meta(briefing_id) or {}
-    audio_keys = meta.get("audioKeys") or {}
-    urls: dict[str, str] = {}
-    if isinstance(audio_keys, dict) and audio_keys:
-        try:
-            urls = voice.presign_audio_urls(audio_keys)
-        except Exception:
-            logger.warning("Could not presign audio for %s", briefing_id, exc_info=True)
     if result.status == "done":
+        meta = store.get_briefing_meta(briefing_id) or {}
+        audio_keys = meta.get("audioKeys") or {}
+        urls: dict[str, str] = {}
+        if isinstance(audio_keys, dict) and audio_keys:
+            try:
+                urls = voice.presign_audio_urls(audio_keys)
+            except Exception:
+                logger.warning("Could not presign audio for %s", briefing_id, exc_info=True)
         result.audio = Script(
             en=urls.get("en") or "",
             hi=urls.get("hi") or "",
@@ -261,6 +267,8 @@ def _watch_briefing(event: dict[str, Any], parts: list[str]) -> dict[str, Any]:
     if not isinstance(email_raw, str) or not email_raw.strip():
         return _response(400, {"error": "email is required"})
     email = email_raw.strip()
+    if not EMAIL_RE.match(email):
+        return _response(400, {"error": "Invalid email address"})
 
     meta = store.get_briefing_meta(briefing_id)
     if meta is None:

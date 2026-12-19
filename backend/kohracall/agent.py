@@ -12,6 +12,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
 from concurrent.futures import TimeoutError as FutureTimeoutError
@@ -40,6 +41,7 @@ AGENT_TIMEOUT_SECONDS = float(os.environ.get("AGENT_TIMEOUT_SECONDS", "45"))
 
 MAX_SCRIPT_WORDS = 70
 DEVANAGARI_RE = re.compile(r"[\u0900-\u097F]")
+DEVANAGARI_DIGITS = str.maketrans("०१२३४५६७८९", "0123456789")
 
 VERDICT_LABEL_EN: dict[str, str] = {
     "RED": "Red alert",
@@ -67,8 +69,9 @@ SYSTEM_PROMPT = (
     "departure times, or verdicts.\n"
     "If upstream reports are marked simulated, say they are simulated demo data.\n"
     "Return structured output with headline, script_en (at most 70 words), and "
-    "script_hi in Devanagari (at most 70 words). The headline must quote the exact "
-    "predicted arrival time HH:MM and state the pickup or connection action."
+    "script_hi in Devanagari (at most 70 words). Use 24-hour HH:MM times and numeric "
+    "delay minutes matching the tool outputs verbatim in both scripts. The headline "
+    "must quote the exact predicted arrival time HH:MM and state the pickup or connection action."
 )
 
 
@@ -137,21 +140,28 @@ def _pickup_leave_hm(verdict: VerdictResult, request: BriefingRequest) -> tuple[
     )
 
 
+def _normalize_digits(text: str) -> str:
+    """Convert Devanagari digits (०-९) to ASCII digits (0-9) for numeric checks."""
+    return text.translate(DEVANAGARI_DIGITS)
+
+
 def _time_in_text(text: str, hm: str) -> bool:
+    normalized = _normalize_digits(text)
     variants = {hm, hm.lstrip("0") or hm}
-    return any(value in text for value in variants)
+    return any(value in normalized for value in variants)
 
 
 def _mentions_required_numbers(
     text: str, verdict: VerdictResult, request: BriefingRequest
 ) -> bool:
     """Require the exact predicted arrival, pickup departure, and delay minutes."""
-    if not _time_in_text(text, _fmt_hm(verdict.predicted_arrival)):
+    normalized = _normalize_digits(text)
+    if not _time_in_text(normalized, _fmt_hm(verdict.predicted_arrival)):
         return False
     pred_leave_hm, _ = _pickup_leave_hm(verdict, request)
-    if not _time_in_text(text, pred_leave_hm):
+    if not _time_in_text(normalized, pred_leave_hm):
         return False
-    return not (verdict.delay_minutes > 0 and str(verdict.delay_minutes) not in text)
+    return not (verdict.delay_minutes > 0 and str(verdict.delay_minutes) not in normalized)
 
 
 def _clean_script(
@@ -262,8 +272,15 @@ class _RunState:
         self.briefing_id = briefing_id
         self.request = request
         self.step_n = 0
+        self._lock = threading.Lock()
+        self._cancelled = False
         self._visibility: dict[str, float] | None = None
         self._evaluation: TripEvaluation | None = None
+
+    def cancel(self) -> None:
+        """Stop any late-running background tool threads from appending further steps."""
+        with self._lock:
+            self._cancelled = True
 
     @property
     def scenario_id(self) -> str | None:
@@ -289,19 +306,23 @@ class _RunState:
         detail: str,
         source: StepSource | None,
         ms: int,
-    ) -> Step:
-        self.step_n += 1
-        step = Step(
-            n=self.step_n,
-            kind=kind,
-            title=title,
-            detail=detail,
-            source=source,
-            ms=max(0, int(ms)),
-            at=_now_iso(),
-        )
-        store.append_step(self.briefing_id, step)
-        return step
+        allow_after_cancel: bool = False,
+    ) -> Step | None:
+        with self._lock:
+            if self._cancelled and not allow_after_cancel:
+                return None
+            self.step_n += 1
+            step = Step(
+                n=self.step_n,
+                kind=kind,
+                title=title,
+                detail=detail,
+                source=source,
+                ms=max(0, int(ms)),
+                at=_now_iso(),
+            )
+            store.append_step(self.briefing_id, step)
+            return step
 
 
 def _leg_schedule(leg: LegInput) -> dict[str, Any]:
@@ -533,15 +554,23 @@ def _build_agent(tools: list[Any]) -> Any:
     )
 
 
-def _invoke_agent(agent_instance: Any, prompt: str) -> Any:
+def _invoke_agent(
+    agent_instance: Any,
+    prompt: str,
+    cancel_signal: threading.Event,
+) -> Any:
     timeout = AGENT_TIMEOUT_SECONDS
     executor = ThreadPoolExecutor(max_workers=1)
     future = executor.submit(
-        agent_instance, prompt, structured_output_model=BriefingNarrative
+        agent_instance,
+        prompt,
+        structured_output_model=BriefingNarrative,
+        cancel_signal=cancel_signal,
     )
     try:
         return future.result(timeout=timeout)
     except FutureTimeoutError as exc:
+        cancel_signal.set()
         future.cancel()
         raise TimeoutError(f"Bedrock agent timed out after {timeout:g}s") from exc
     finally:
@@ -596,6 +625,7 @@ def _finish_fallback(state: _RunState, exc: Exception) -> dict[str, Any]:
         ),
         source="schedule",
         ms=_elapsed_ms(started),
+        allow_after_cancel=True,
     )
     return {
         "verdict": evaluation.verdict,
@@ -618,14 +648,17 @@ def run_briefing(briefing_id: str, request: dict | BriefingRequest) -> dict[str,
     parsed = _coerce_request(request)
     state = _RunState(briefing_id, parsed)
     tools = _build_tools(state)
+    cancel_signal = threading.Event()
     try:
         agent_instance = _build_agent(tools)
-        result = _invoke_agent(agent_instance, _user_prompt(parsed))
+        result = _invoke_agent(agent_instance, _user_prompt(parsed), cancel_signal)
         narrative = getattr(result, "structured_output", None)
         if isinstance(narrative, dict):
             narrative = BriefingNarrative.model_validate(narrative)
         if not isinstance(narrative, BriefingNarrative):
             raise TypeError("Agent returned no structured narrative")
     except Exception as exc:  # noqa: BLE001 - any Bedrock/agent failure must fall back deterministically
+        cancel_signal.set()
+        state.cancel()
         return _finish_fallback(state, exc)
     return _finish_with_narrative(state, narrative)

@@ -11,6 +11,7 @@ import os
 from typing import Any
 
 import boto3
+from botocore.config import Config
 
 VOICE_ID = "Kajal"
 ENGINE = "neural"
@@ -24,7 +25,12 @@ _CLIENTS: dict[str, Any] = {}
 
 def _client(service: str):
     if service not in _CLIENTS:
-        _CLIENTS[service] = boto3.client(service)
+        if service == "s3":
+            _CLIENTS[service] = boto3.client(
+                service, config=Config(signature_version="s3v4")
+            )
+        else:
+            _CLIENTS[service] = boto3.client(service)
     return _CLIENTS[service]
 
 

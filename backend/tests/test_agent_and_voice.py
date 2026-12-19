@@ -711,3 +711,69 @@ def test_missing_audio_bucket_raises(
         voice.synthesize("b1", "English", "हिन्दी")
     with pytest.raises(RuntimeError, match="AUDIO_BUCKET"):
         voice.presign_audio_urls({"en": "audio/b1/en.mp3"})
+
+
+def test_hindi_script_with_devanagari_digits_is_accepted(
+    monkeypatch: pytest.MonkeyPatch,
+    captured_steps: list[Step],
+    model_spy: list[Any],
+) -> None:
+    def on_call(fake_agent: Any, prompt: str, structured_output_model: Any) -> FakeAgentResult:
+        _call_all_tools(fake_agent)
+        return FakeAgentResult(
+            agent.BriefingNarrative(
+                headline="Hold pickup: 12417 arrives New Delhi at 09:15; connection 12011 risk is HIGH.",
+                script_en=(
+                    "KohraCall Red alert. Train 12417 arrives New Delhi at 09:15, 135 minutes "
+                    "late. Leave home at 08:35."
+                ),
+                script_hi=(
+                    "कोहरा-कॉल रेड अलर्ट: ट्रेन १२४१७ नई दिल्ली ०९:१५ बजे पहुंचेगी, १३५ मिनट देरी। "
+                    "पिकअप के लिए घर से ०८:३५ बजे निकलें।"
+                ),
+            )
+        )
+
+    _install_fake_agent(monkeypatch, on_call)
+    outcome = agent.run_briefing("b-dev", _scenario_request_dict("kanpur-fog-night"))
+    assert outcome["fallback"] is False
+    assert "०९:१५" in outcome["script"].hi
+    assert "१३५" in outcome["script"].hi
+    assert "०८:३५" in outcome["script"].hi
+
+
+def test_timeout_sets_cancel_signal_and_blocks_late_tool_steps(
+    monkeypatch: pytest.MonkeyPatch,
+    captured_steps: list[Step],
+    model_spy: list[Any],
+) -> None:
+    monkeypatch.setattr(agent, "AGENT_TIMEOUT_SECONDS", 0.05)
+    saw_cancel = threading.Event()
+    late_done = threading.Event()
+
+    class HangingAgent:
+        def __init__(self, **kwargs: Any) -> None:
+            self.tools = {item.tool_name: item for item in kwargs.get("tools", [])}
+
+        def __call__(
+            self,
+            prompt: str,
+            *,
+            structured_output_model: Any = None,
+            cancel_signal: threading.Event | None = None,
+            **kwargs: Any,
+        ) -> FakeAgentResult:
+            if cancel_signal is not None and cancel_signal.wait(timeout=0.5):
+                saw_cancel.set()
+            # Late tool invocation after timeout/fallback must be suppressed.
+            self.tools["get_schedule"]()
+            late_done.set()
+            return FakeAgentResult(_narrative())
+
+    monkeypatch.setattr(agent, "Agent", HangingAgent)
+    outcome = agent.run_briefing("b-timeout", _scenario_request_dict("kanpur-fog-night"))
+    assert saw_cancel.wait(timeout=0.5)
+    assert late_done.wait(timeout=0.5)
+    assert outcome["fallback"] is True
+    assert outcome["steps"] == 1
+    assert [step.title for step in captured_steps] == ["Fallback: deterministic cascade briefing"]

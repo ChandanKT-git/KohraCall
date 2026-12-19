@@ -38,6 +38,13 @@ export class KohraCallStack extends cdk.Stack {
     const audioBucket = new s3.Bucket(this, 'AudioBucket', {
       blockPublicAccess: s3.BlockPublicAccess.BLOCK_ALL,
       enforceSSL: true,
+      cors: [
+        {
+          allowedMethods: [s3.HttpMethods.GET, s3.HttpMethods.HEAD],
+          allowedOrigins: ['*'],
+          allowedHeaders: ['*'],
+        },
+      ],
       lifecycleRules: [{ expiration: cdk.Duration.days(1) }],
       removalPolicy: cdk.RemovalPolicy.DESTROY,
       autoDeleteObjects: true,

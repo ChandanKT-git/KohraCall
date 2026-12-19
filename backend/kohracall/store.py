@@ -57,9 +57,15 @@ def _expires_at(ttl_seconds: int) -> int:
 
 
 def _dump(value: Any) -> Any:
-    """Pydantic model -> camelCase dict (None fields dropped); plain values pass through."""
+    """Pydantic model -> camelCase dict (None fields dropped); floats -> Decimal for DynamoDB."""
     if isinstance(value, BaseModel):
-        return value.model_dump(by_alias=True, exclude_none=True)
+        return _dump(value.model_dump(by_alias=True, exclude_none=True))
+    if isinstance(value, float):
+        return Decimal(str(value))
+    if isinstance(value, dict):
+        return {k: _dump(v) for k, v in value.items()}
+    if isinstance(value, list):
+        return [_dump(v) for v in value]
     return value
 
 

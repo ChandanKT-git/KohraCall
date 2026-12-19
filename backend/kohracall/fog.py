@@ -156,13 +156,12 @@ def corridor_visibility(
 
 
 def stations_for_legs(legs: list[LegInput]) -> list[str]:
-    """Ordered, de-duplicated station codes traversed by the requested legs."""
+    """Ordered, de-duplicated station codes from origin through destination for each leg."""
     codes: list[str] = []
     for leg in legs:
         train = get_train(leg.train_no)
-        start = train.stop_index(leg.from_)
         end = train.stop_index(leg.to)
-        for stop in train.stops[start : end + 1]:
+        for stop in train.stops[: end + 1]:
             if stop.code not in codes:
                 codes.append(stop.code)
     return codes
@@ -174,14 +173,14 @@ def visibility_for_legs(
     *,
     force_refresh: bool = False,
 ) -> dict[str, float]:
-    """Visibility per station at the hour the train is scheduled to pass it."""
+    """Visibility per station at the hour the train is scheduled to pass it (origin -> to)."""
     result: dict[str, float] = {}
     for leg in legs:
         train = get_train(leg.train_no)
         start = train.stop_index(leg.from_)
         end = train.stop_index(leg.to)
         boarding = train.stops[start]
-        for idx in range(start, end + 1):
+        for idx in range(end + 1):
             stop = train.stops[idx]
             if stop.code in result:
                 continue
