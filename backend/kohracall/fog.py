@@ -97,7 +97,13 @@ def fetch_open_meteo_visibility(station_code: str, at_ist: datetime) -> float | 
     return _visibility_from_payload(response.json(), at_ist)
 
 
-def station_visibility(station_code: str, at_iso: str, scenario_id: str | None = None) -> float:
+def station_visibility(
+    station_code: str,
+    at_iso: str,
+    scenario_id: str | None = None,
+    *,
+    force_refresh: bool = False,
+) -> float:
     """Visibility in metres at a station for the hour containing at_iso."""
     code = station_code.upper()
     override = _scenario_override(code, scenario_id)
@@ -107,13 +113,14 @@ def station_visibility(station_code: str, at_iso: str, scenario_id: str | None =
     at_ist = _parse_ist(at_iso)
     hour_iso = at_ist.strftime("%Y-%m-%dT%H:00:00")
 
-    cached: float | None = None
-    try:
-        cached = store.get_cached_fog(code, hour_iso)
-    except Exception:  # cache is best-effort; never fail a briefing on it
-        logger.warning("Fog cache read failed for %s; trying Open-Meteo", code, exc_info=True)
-    if cached is not None:
-        return float(cached)
+    if not force_refresh:
+        cached: float | None = None
+        try:
+            cached = store.get_cached_fog(code, hour_iso)
+        except Exception:  # cache is best-effort; never fail a briefing on it
+            logger.warning("Fog cache read failed for %s; trying Open-Meteo", code, exc_info=True)
+        if cached is not None:
+            return float(cached)
 
     try:
         live = fetch_open_meteo_visibility(code, at_ist)
@@ -164,6 +171,8 @@ def stations_for_legs(legs: list[LegInput]) -> list[str]:
 def visibility_for_legs(
     legs: list[LegInput],
     scenario_id: str | None = None,
+    *,
+    force_refresh: bool = False,
 ) -> dict[str, float]:
     """Visibility per station at the hour the train is scheduled to pass it."""
     result: dict[str, float] = {}
@@ -178,11 +187,24 @@ def visibility_for_legs(
                 continue
             prefer = "arr" if idx == end else "dep"
             when = resolve_stop_datetime(leg.date, boarding, stop, prefer=prefer)
-            result[stop.code] = station_visibility(stop.code, when.isoformat(), scenario_id)
+            result[stop.code] = station_visibility(
+                stop.code,
+                when.isoformat(),
+                scenario_id,
+                force_refresh=force_refresh,
+            )
     return result
 
 
-def visibility_for_request(request: BriefingRequest) -> dict[str, float]:
+def visibility_for_request(
+    request: BriefingRequest,
+    *,
+    force_refresh: bool = False,
+) -> dict[str, float]:
     """Visibility map for a briefing request (scenario overrides only in scenario mode)."""
     scenario_id = request.scenario_id if request.mode == "scenario" else None
-    return visibility_for_legs(request.legs, scenario_id=scenario_id)
+    return visibility_for_legs(
+        request.legs,
+        scenario_id=scenario_id,
+        force_refresh=force_refresh,
+    )

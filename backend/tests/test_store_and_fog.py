@@ -457,3 +457,47 @@ def test_visibility_for_custom_request_uses_cached_live_values(
     visibility = fog.visibility_for_request(request)
     assert visibility
     assert set(visibility.values()) == {500.0}
+
+
+def test_force_refresh_bypasses_cache_and_updates_dynamo(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def cache_boom(*args: Any, **kwargs: Any) -> None:
+        raise AssertionError("force_refresh must skip the DynamoDB cache read")
+
+    monkeypatch.setattr(store, "get_cached_fog", cache_boom)
+    written: list[tuple[str, str, float]] = []
+    monkeypatch.setattr(
+        store, "put_cached_fog", lambda code, hour, vis: written.append((code, hour, vis))
+    )
+    payload = {"hourly": {"time": ["2026-12-19T03:00"], "visibility": [42.0]}}
+    monkeypatch.setattr(fog.httpx, "get", lambda *a, **k: FakeResponse(payload))
+
+    assert (
+        fog.station_visibility("CNB", "2026-12-19T03:20:00+05:30", force_refresh=True) == 42.0
+    )
+    assert written == [("CNB", "2026-12-19T03:00:00", 42.0)]
+
+
+def test_visibility_for_request_propagates_force_refresh(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    request = BriefingRequest.model_validate(
+        {
+            "mode": "custom",
+            "legs": [{"trainNo": "12451", "from": "CNB", "to": "NDLS", "date": "2026-12-18"}],
+            "pickup": {"travelMinutes": 40},
+        }
+    )
+    calls: list[tuple[str, bool | None]] = []
+
+    def fake_station_visibility(
+        code: str, at_iso: str, scenario_id: str | None = None, **kwargs: Any
+    ) -> float:
+        calls.append((code, kwargs.get("force_refresh")))
+        return 120.0
+
+    monkeypatch.setattr(fog, "station_visibility", fake_station_visibility)
+    visibility = fog.visibility_for_request(request, force_refresh=True)
+    assert set(visibility.values()) == {120.0}
+    assert calls and all(flag is True for _, flag in calls)

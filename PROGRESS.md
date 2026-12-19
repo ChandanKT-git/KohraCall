@@ -75,18 +75,20 @@
   - **Implemented extras:** 45 s agent timeout guard (`AGENT_TIMEOUT_SECONDS`); LLM scripts are only kept if they quote the exact deterministic predicted arrival, pickup departure, and delay minutes (English) plus Devanagari (Hindi), otherwise the deterministic template is used; simulated delay labels enforced in both fallback templates; tools expose scenario-simulated vs Open-Meteo sources.
   - **Verified:** `backend` `uv run pytest -q` → `50 passed`; `uv run ruff check .` clean.
 
-- [ ] **Phase 4 — Lambda Handlers (`api.py`, `worker.py`, `corridor_check.py`)**
+- [x] **Phase 4 — Lambda Handlers (`api.py`, `worker.py`, `corridor_check.py`)**
   - **`backend/handlers/api.py`:**
     - `GET /trains` → `200` `get_train_catalog().model_dump(by_alias=True)`.
-    - `POST /briefings` → parse & validate `BriefingRequest` (if `mode == "scenario"` and `legs` omitted/default, allow scenario defaults or validate provided legs), generate `briefing_id` (`uuid4().hex[:12]`), `store.create_briefing(...)`, if `alert.email` provided save watch + `sns.subscribe`, async-invoke `WORKER_FUNCTION_NAME` (`InvocationType="Event"`), return `202 {"briefingId": briefing_id}`.
-    - `GET /briefings/{id}` → `store.get_briefing(id)` (`404` if missing), attach fresh presigned audio URLs if `audioKeys` exist, return `200` `BriefingResult.model_dump(by_alias=True, exclude_none=True)`.
-    - `POST /briefings/{id}/watch` → validate `{"email": ...}`, save watch + `sns.subscribe(TopicArn=ALERTS_TOPIC_ARN, Protocol="email", Endpoint=email)`, return `202 {"subscribed": True}`.
+    - `POST /briefings` → parse & validate `BriefingRequest` (scenario mode fills omitted `legs` and `pickup` from the scenario defaults; provided legs are validated for train/station/order/date), generate `briefing_id` (`uuid4().hex[:12]`), `store.create_briefing(...)`, if `alert.email` provided save watch + `sns.subscribe`, async-invoke `WORKER_FUNCTION_NAME` (`InvocationType="Event"`), return `202 {"briefingId": briefing_id}`. Worker invoke failure marks briefing `error` and returns `500`.
+    - `GET /briefings/{id}` → `store.get_briefing(id)` (`404` if missing), attach fresh presigned audio URLs if `audioKeys` exist (done briefings always include `audio` with `en`/`hi`, empty strings if Polly failed), return `200` `BriefingResult.model_dump(by_alias=True, exclude_none=True)`.
+    - `POST /briefings/{id}/watch` → validate `{"email": ...}`, `404` for missing briefing, save watch with existing verdict + `sns.subscribe(TopicArn=ALERTS_TOPIC_ARN, Protocol="email", Endpoint=email)`, return `202 {"subscribed": True}` (`502` if SNS subscribe fails, watch still saved).
   - **`backend/handlers/worker.py`:**
-    - Structured JSON logs to stdout (CloudWatch) with `briefingId`, step count, and latencies.
-    - Run `agent.run_briefing(...)`, then `voice.synthesize(...)` (if Polly fails, still mark briefing `done` with empty audio URLs rather than losing the verdict!), `store.complete_briefing(...)`; on unhandled error call `store.fail_briefing(...)`.
+    - Structured JSON logs to stdout (CloudWatch) with `briefingId`, step count, and latencies (`agentMs`, `voiceMs`, `totalMs`).
+    - Run `agent.run_briefing(...)` (which already logs tool steps and any fallback reasoning step); on success append the `reasoning` synthesis step, the deterministic `verdict` step, then run `voice.synthesize(...)`. If Polly fails, still mark briefing `done` with empty `audioKeys` and an `audio` step noting audio unavailable; `store.complete_briefing(...)` and refresh any watch `lastVerdict`; on unhandled error call `store.fail_briefing(...)`.
   - **`backend/handlers/corridor_check.py`:**
-    - Triggered every 15 min by EventBridge Scheduler: refresh Open-Meteo visibility for trunk stations, re-run `cascade.evaluate_trip` (no LLM cost) on active `TRIP#* / WATCH` items, and if verdict worsened (e.g. `GREEN -> AMBER/RED` or `AMBER -> RED`) and `store.try_record_alert(id, new_level)` succeeds, publish an alert to `ALERTS_TOPIC_ARN`.
-  - **Tests:** `backend/tests/test_handlers.py` verifying every route response parses cleanly with `kohracall.models`.
+    - Triggered every 15 min by EventBridge Scheduler: re-resolve visibility with `force_refresh=True` (skips DynamoDB fog cache, fetches live Open-Meteo for custom trips; scenarios keep overrides), re-run `cascade.evaluate_trip` (no LLM cost) on active `TRIP#* / WATCH` items, and if verdict worsened (`store.LEVEL_RANK` increases) and `store.try_record_alert(id, new_level)` succeeds, publish a JSON alert (marked simulated for scenario trips) to `ALERTS_TOPIC_ARN`; always refresh changed watch verdicts.
+  - **Extras / supporting changes:** `agent.run_briefing` now returns `"fallback": bool` so the worker doesn't duplicate the fallback reasoning step; `fog.py` adds `force_refresh` support used by corridor checks.
+  - **Tests:** `backend/tests/test_handlers.py` covering every route response parsed with `kohracall.models`, scenario defaults, email watch/SNS subscribe, presigned audio, worker success/fallback/Polly-failure/crash paths, and corridor worsening/dedup/improvement; plus `force_refresh` tests in `test_store_and_fog.py`.
+  - **Verified:** `backend` `uv run pytest -q` → `99 passed`; `uv run ruff check .` clean.
 
 - [ ] **Phase 5 — Live AWS Deploy & End-to-End Backend Smoke Test**
   - Run `cd infra && npm run preflight && npx cdk deploy --outputs-file cdk-outputs.json`.
