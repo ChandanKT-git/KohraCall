@@ -90,14 +90,14 @@
   - **Tests:** `backend/tests/test_handlers.py` covering every route response parsed with `kohracall.models`, scenario defaults, email watch/SNS subscribe, presigned audio, worker success/fallback/Polly-failure/crash paths, and corridor worsening/dedup/improvement; plus `force_refresh` tests in `test_store_and_fog.py`.
   - **Verified:** `backend` `uv run pytest -q` → `99 passed`; `uv run ruff check .` clean.
 
-- [ ] **Phase 5 — Live AWS Deploy & End-to-End Backend Smoke Test**
-  - Run `cd infra && npm run preflight && npx cdk deploy --outputs-file cdk-outputs.json`.
-  - Record `ApiUrl`, `TableName`, `AudioBucketName`, `AlertsTopicArn` in **Live Deployed Stack Outputs** below.
-  - Smoke-test with `curl`:
-    1. `GET $API/trains` returns 6 trains & 3 scenarios.
-    2. `POST $API/briefings` with `kanpur-fog-night` returns `202 { briefingId }`.
-    3. Poll `GET $API/briefings/<id>` until `status == "done"`, verify `verdict.level == "RED"`, `steps.length >= 6`, and download both `audio.en` and `audio.hi` MP3s (`file hi.mp3` -> MPEG audio).
-    4. Check CloudWatch `/aws/lambda/...WorkerFn...` logs and invoke `CorridorCheckFn` once via `aws lambda invoke`.
+- [x] **Phase 5 — Live AWS Deploy & End-to-End Backend Smoke Test**
+  - Ran `cd infra && npm run build && npm test` (`2 passed`), `npm run preflight` (account `325054522331`, `us-east-1`, Polly `Kajal`, Bedrock `us.amazon.nova-pro-v1:0` OK), and `npm run deploy` (`KohraCallStack` deployed cleanly in 107s).
+  - Recorded `ApiUrl`, `TableName`, `AudioBucketName`, `AlertsTopicArn` in **Live Deployed Stack Outputs** below; added `cdk-outputs.json` to `infra/.gitignore`.
+  - Smoke-tested live endpoints:
+    1. `GET /trains` returned `200` with 6 trains & 3 scenarios.
+    2. `POST /briefings` (`kanpur-fog-night`, `f4d67927fcec`) returned `202` and polled live `0 -> 5 -> 7 -> 8` steps to `done`: `RED`, `07:00 -> 09:15`, `+135m`, connection `12011` (`-115m`, `HIGH`), `fallback: false`, Devanagari Hindi script, and presigned `audio.en` (77 KB) / `audio.hi` (92 KB) 24 kHz MPEG Layer III MP3s.
+    3. Custom Open-Meteo trip (`12451` `CNB -> NDLS`, `cac694dddf5f`) completed `done` with 8 steps, `get_corridor_fog` source `open-meteo`, `GREEN`, `fallback: false`, and presigned EN/HI MP3s.
+    4. Verified structured JSON logs in CloudWatch `/aws/lambda/KohraCallStack-WorkerFn847949AF-ZUYv05AtWw2z` (`agentMs: 5542`, `voiceMs: 837`, `totalMs: 6710`, `maxMem: 142–159 MB`) and invoked `KohraCallStack-CorridorCheckFn70017CF7-U2AQOWGaLTDY` (`StatusCode: 200`, `{"checked": 0, "worsened": 0, "alerts": 0, "errors": 0}`).
 
 ---
 
@@ -134,7 +134,10 @@
 
 ## Live Deployed Stack Outputs
 *(Populated in Phase 5 after `npx cdk deploy`)*
-- `ApiUrl`: TBD
-- `TableName`: TBD
-- `AudioBucketName`: TBD
-- `AlertsTopicArn`: TBD
+- `ApiUrl`: `https://7v8n7o6jwf.execute-api.us-east-1.amazonaws.com`
+- `TableName`: `KohraCallStack-TableCD117FA1-DMWQU96T928D`
+- `AudioBucketName`: `kohracallstack-audiobucket96beecba-c4qwjrcoy9be`
+- `AlertsTopicArn`: `arn:aws:sns:us-east-1:325054522331:KohraCallStack-AlertsTopic3414BE91-pU4aZTsSPT8j`
+- `ApiFn`: `KohraCallStack-ApiFnE0725F78-GwFNtpOo6e4k`
+- `WorkerFn`: `KohraCallStack-WorkerFn847949AF-ZUYv05AtWw2z`
+- `CorridorCheckFn`: `KohraCallStack-CorridorCheckFn70017CF7-U2AQOWGaLTDY`
