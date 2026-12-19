@@ -45,7 +45,7 @@
 > 2. Only edit files under `backend/` (and `PROGRESS.md`). Do **not** alter wire field names in `models.py` so `web/` integrates cleanly.
 > 3. Run `cd backend && uv sync && uv run pytest -q && uv run ruff check .` after every phase and commit phase-by-phase.
 
-- [ ] **Phase 2 — DynamoDB Single-Table Store + Open-Meteo Fog Client**
+- [x] **Phase 2 — DynamoDB Single-Table Store + Open-Meteo Fog Client**
   - **`backend/kohracall/store.py`:** Implement `boto3` DynamoDB helpers against `os.environ["TABLE_NAME"]` using the exact `PK`/`SK` schema in `AGENTS.md`:
     - `create_briefing(briefing_id, request_dict)` → writes `BRIEF#<id> / META` (`status="running"`, `expiresAt` +24h).
     - `append_step(briefing_id, step: Step)` → writes `BRIEF#<id> / STEP#<nn>` (`STEP#01`, `STEP#02`, …).
@@ -57,6 +57,8 @@
     - If `scenario_id` is set, return `get_scenario(scenario_id).visibility_overrides` (falling back to live/default for stations not overridden).
     - For custom trips, check DynamoDB fog cache first; on miss, fetch Open-Meteo (`https://api.open-meteo.com/v1/forecast?latitude=...&longitude=...&hourly=visibility&timezone=Asia/Kolkata`, `httpx` timeout `3.0s`), cache in DynamoDB, and fall back to `2000.0` m clear visibility if Open-Meteo errors so custom requests never crash.
   - **Tests:** `backend/tests/test_store_and_fog.py` (mocked `boto3` / `httpx`).
+  - **Implemented extras for later phases:** `get_briefing_meta`, `update_watch_verdict`, `verdict_level`, expired-item filtering in `list_watches`, `fog.stations_for_legs`, `fog.corridor_visibility`, `fog.visibility_for_legs`, `fog.visibility_for_request` (per-station scheduled passage hour; ±3h nearest-hour guard before clear-air fallback).
+  - **Verified:** `backend` `uv run pytest -q` → `32 passed`; `uv run ruff check .` clean.
 
 - [ ] **Phase 3 — Strands Agent (Bedrock Nova Pro) + Polly `Kajal` Bilingual Voice**
   - **`backend/kohracall/agent.py`:**
