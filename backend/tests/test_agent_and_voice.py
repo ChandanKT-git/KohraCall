@@ -131,6 +131,7 @@ def test_tools_log_steps_and_return_deterministic_numbers(
 
     # Five tools -> five live timeline steps with exact titles and sources
     assert outcome["steps"] == 5
+    assert outcome["fallback"] is False
     assert [step.n for step in captured_steps] == [1, 2, 3, 4, 5]
     assert [step.kind for step in captured_steps] == ["tool"] * 5
     assert [step.title for step in captured_steps] == [
@@ -386,6 +387,7 @@ def test_bedrock_exception_after_tool_steps_logs_fallback_reasoning(
     assert "ThrottlingException" in fallback_step.detail
     assert fallback_step.source == "schedule"
     assert outcome["steps"] == 3
+    assert outcome["fallback"] is True
 
     evaluation = cascade.evaluate_trip(request)
     assert outcome["verdict"].model_dump() == evaluation.verdict.model_dump()
@@ -425,6 +427,7 @@ def test_bedrock_timeout_triggers_deterministic_fallback(
     assert "Bedrock unavailable" in captured_steps[0].detail
     assert "timed out" in captured_steps[0].detail
     assert outcome["steps"] == 1
+    assert outcome["fallback"] is True
     assert outcome["verdict"].level == "RED"
     assert outcome["verdict"].delay_minutes == 135
     assert "09:15" in outcome["script"].en

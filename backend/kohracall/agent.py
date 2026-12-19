@@ -578,6 +578,7 @@ def _finish_with_narrative(state: _RunState, narrative: BriefingNarrative) -> di
         "verdict": verdict,
         "script": Script(en=script_en, hi=script_hi),
         "steps": state.step_n,
+        "fallback": False,
     }
 
 
@@ -603,15 +604,16 @@ def _finish_fallback(state: _RunState, exc: Exception) -> dict[str, Any]:
             hi=_fallback_script_hi(evaluation, request),
         ),
         "steps": state.step_n,
+        "fallback": True,
     }
 
 
 def run_briefing(briefing_id: str, request: dict | BriefingRequest) -> dict[str, Any]:
     """Run the agent for one briefing and return verdict + scripts.
 
-    Returns ``{"verdict": VerdictResult, "script": Script, "steps": int}`` where
-    ``steps`` is the number of timeline steps appended (useful for numbering the
-    worker's audio step).
+    Returns ``{"verdict": VerdictResult, "script": Script, "steps": int, "fallback": bool}``
+    where ``steps`` is the number of timeline steps appended and ``fallback`` tells the
+    worker whether Bedrock failed and a fallback reasoning step was already logged.
     """
     parsed = _coerce_request(request)
     state = _RunState(briefing_id, parsed)
