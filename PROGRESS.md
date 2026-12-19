@@ -103,10 +103,11 @@
 
 ### Frontend Departure-Board UI Lane (Phases 6–7)
 
-- [ ] **Phase 6 — Frontend Departure-Board UI (`/design-taste-frontend`)**
-  - Apply `/design-taste-frontend` (`kind = software`, railway departure-board palette: `#0d0f0c` board black, `#f3efe4` warm paper, `#f2a900` amber numerals, emerald/amber/crimson verdict plates, Noto Sans Devanagari for Hindi).
-  - Build hero `app-frame` (1-click **Try Live Fog Scenario** + custom 1/2-leg trip form with pickup minutes & optional email), split-flap `VerdictPlate`, bilingual `AudioBriefing` player (`English / हिन्दी`), live-filling `ReasoningTimeline`, and AWS `ArchitectureCard`.
-  - Simulate progressive step arrival in mock mode (`NEXT_PUBLIC_USE_MOCK=1`) using `contract/fixtures/briefing-running.json` → `briefing-red.json`.
+- [x] **Phase 6 — Frontend Departure-Board UI (`/design-taste-frontend`)**
+  - Redesigned `web/` in obsidian (`#0d0f11`), warm sandstone (`#f3efe4`), and signal crimson (`#d62839`) with Plus Jakarta Sans, IBM Plex Mono, and Noto Sans Devanagari.
+  - Added bespoke Indian Railways winter fog photography (`web/public/images/`), dark centered nav, full-bleed misty locomotive hero, obsidian Live Train Dashboard (`Dashboard` / `Search` / `Alerts` tabs, route track, quick-pick scenarios), interactive 3D fog corridor (`CorridorFog3D.tsx`), warm sandstone **Ask KohraCall** bilingual voice banner, dark **AI-Powered Insights** reasoning timeline, **Know before you go** 3D topographic corridor fog map (`CorridorMap3D.tsx`) with 4-step AWS strip, and **Built for every traveller** misty platform section.
+  - Pruned unused kit demo files from `web/public/assets/` (38 MB → 412 KB, 14 runtime files kept) and ignored `.taste-skill/` in `.gitignore`.
+  - Verified: `next build` static export clean, `eslint` clean, `node lib/api.test.mjs` (`3/3`), screenshots reviewed at `1440`, `768`, and `390` (`heights 1 1 1 1 1 1` desktop, `1 2 2 2 1 1` mobile).
 
 - [ ] **Phase 7 — Design Gate Verification & Live API Wiring**
   - Implement `pollBriefing(id, onUpdate, signal)` (~1 s interval + timeout/error states) in `web/lib/api.ts`.

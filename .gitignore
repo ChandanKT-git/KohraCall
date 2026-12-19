@@ -11,5 +11,6 @@ infra/cdk.out/
 infra/cdk-outputs.json
 web/.next/
 web/out/
-.taste-skill/chrome-*
+.taste-skill/
 shots/
+*.log
