@@ -896,8 +896,29 @@
 }
 
 footer#contact .close__word {
-  line-height: 1.05;
-  padding-top: 0.1em;
+  margin: 16px 0 0;
+  font-size: clamp(54px, 11vw, 168px);
+  line-height: 0.94;
+  padding-top: 0;
+  overflow: hidden;
+}
+
+footer#contact.closing {
+  height: auto;
+  min-height: calc(var(--h, 1) * 100svh);
+  padding-top: 72px;
+  padding-bottom: 40px;
+  overflow: clip;
+}
+
+footer#contact.closing > .wrap {
+  grid-template-rows: auto auto;
+  align-content: space-between;
+  row-gap: 40px;
+}
+
+footer#contact .closing__cta.close--word {
+  gap: 20px;
   overflow: visible;
 }
 
@@ -1437,8 +1458,11 @@ footer.closing .kc-logo-mark {
 #board.kc-dash-section {
   background: var(--p-inv-bg);
   color: var(--p-inv-ink);
-  padding-top: 84px;
-  padding-bottom: 72px;
+  height: auto;
+  min-height: calc(var(--h, 1) * 100svh);
+  padding-top: 96px;
+  padding-bottom: 64px;
+  overflow: clip;
 }
 
 .kc-dash-head {
@@ -2287,8 +2311,11 @@ footer.closing .kc-logo-mark {
 #briefing.kc-briefing-section {
   background: #e9e3d5;
   color: #0f1114;
-  padding-top: 84px;
-  padding-bottom: 72px;
+  height: auto;
+  min-height: calc(var(--h, 1) * 100svh);
+  padding-top: 92px;
+  padding-bottom: 56px;
+  overflow: clip;
 }
 
 .kc-briefing-wrap {
@@ -2324,9 +2351,9 @@ footer.closing .kc-logo-mark {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 10px;
-  min-height: 146px;
-  padding: 16px;
+  gap: 14px;
+  min-height: 208px;
+  padding: 22px 26px;
   border-radius: 20px;
   background: #f3efe4;
   border: 1px solid rgba(15, 17, 20, 0.08);
@@ -2498,38 +2525,56 @@ footer.closing .kc-logo-mark {
 
 .kc-ask-chip {
   min-height: 32px;
-  padding: 4px 2px;
-  border-radius: 0;
-  border: 0;
-  background: transparent;
-  color: #1c1e22;
+  padding: 0 13px;
+  border-radius: 999px;
+  border: 1px solid rgba(15, 17, 20, 0.13);
+  background: rgba(255, 255, 255, 0.84);
+  color: #1f2126;
   font-family: inherit;
   font-size: 13px;
-  font-weight: 600;
-  text-decoration: underline;
-  text-underline-offset: 4px;
+  font-weight: 500;
+  text-decoration: none;
   cursor: pointer;
-  transition: color 150ms ease;
+  transition: background 150ms ease, border-color 150ms ease, color 150ms ease;
 }
 
 .kc-ask-chip:hover {
+  background: #ffffff;
+  border-color: rgba(200, 16, 46, 0.35);
   color: var(--kc-crimson);
 }
 
 /* Floating secondary CTA on locomotive side */
-.kc-ask-status-pill {
+.kc-ask-card .btn.btn--secondary.kc-ask-status-pill {
   position: absolute;
-  right: 16px;
-  bottom: 16px;
+  right: 22px;
+  bottom: 20px;
   z-index: 2;
+  width: auto;
+  min-height: 38px;
+  height: 38px;
+  padding: 0 16px;
   display: inline-flex;
   align-items: center;
   gap: 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(15, 17, 20, 0.14);
+  color: #111317;
+  font-size: 13px;
+  font-weight: 600;
+  backdrop-filter: blur(8px);
+  box-shadow: 0 8px 22px rgba(15, 17, 20, 0.1);
 }
 
-.kc-ask-status-pill:disabled {
+.kc-ask-card .btn.btn--secondary.kc-ask-status-pill:hover {
+  background: #ffffff;
+  border-color: rgba(15, 17, 20, 0.24);
+}
+
+.kc-ask-card .btn.btn--secondary.kc-ask-status-pill:disabled {
   cursor: default;
-  opacity: 0.92;
+  opacity: 0.94;
 }
 
 /* Bottom 2-column split — shared k=6 split line */
@@ -2541,16 +2586,17 @@ footer.closing .kc-logo-mark {
   min-height: 0;
 }
 
-/* Left: Bilingual Transcript Card */
+/* Left: Structured Bilingual Voice Briefing Card */
 .kc-script-card {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 10px;
-  padding: 16px;
+  gap: 16px;
+  padding: 22px 24px;
   border-radius: 18px;
   background: #f7f4ec;
   border: 1px solid rgba(15, 17, 20, 0.08);
+  box-shadow: 0 12px 32px rgba(15, 17, 20, 0.05);
 }
 
 .kc-script-card__head {
@@ -2558,41 +2604,199 @@ footer.closing .kc-logo-mark {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  font-size: 14px;
+  flex-wrap: wrap;
+}
+
+.kc-script-head__left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.kc-script-lang-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #111317;
+  color: #f5f2eb;
+  font-size: 12px;
   font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.kc-script-voice {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: #5d5a52;
+}
+
+.kc-script-state {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(15, 17, 20, 0.06);
+  color: #4f4c45;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.kc-script-state.is-ready {
+  background: rgba(31, 157, 85, 0.14);
+  color: #167a41;
+}
+
+.kc-brief-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.kc-brief-metric {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #efeae0;
+  border: 1px solid rgba(15, 17, 20, 0.07);
+}
+
+.kc-brief-metric__k {
+  display: block;
+  font-size: 11px;
+  font-weight: 500;
+  color: #636057;
+  margin-bottom: 3px;
+}
+
+.kc-brief-metric__v {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: #14161a;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.kc-brief-metric__v.is-red {
+  color: #b5152b;
+}
+
+.kc-brief-metric__v.is-amber {
+  color: #9e6b00;
+}
+
+.kc-brief-metric__v.is-green {
+  color: #167a41;
+}
+
+.kc-brief-quote-box {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px 20px;
+  border-radius: 12px;
+  background: #f2ede2;
+  border: 1px solid rgba(15, 17, 20, 0.08);
+  border-left: 3px solid var(--kc-crimson);
+  flex: 1;
+}
+
+.kc-brief-quote-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: #5c5951;
+}
+
+.kc-script-lead {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.55;
+  letter-spacing: -0.005em;
   color: #111317;
 }
 
-.kc-script-card__quote {
+.kc-script-lines {
+  list-style: none;
   margin: 0;
-  padding-left: 16px;
-  border-left: 3px solid var(--kc-crimson);
-  font-size: 17px;
-  line-height: 1.62;
-  color: #1c1e22;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
 
-.kc-script-card__quote.kc-hindi {
-  font-size: 18px;
+.kc-script-lines li {
+  position: relative;
+  padding-left: 14px;
+  font-size: 14.5px;
   line-height: 1.72;
+  letter-spacing: 0.004em;
+  color: #2b2d33;
+}
+
+.kc-script-lines li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.72em;
+  width: 4px;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(200, 16, 46, 0.55);
+}
+
+.kc-brief-quote-box.kc-hindi .kc-script-lead {
+  font-size: 16px;
+  line-height: 1.75;
+  letter-spacing: 0;
+}
+
+.kc-brief-quote-box.kc-hindi .kc-script-lines {
+  gap: 11px;
+}
+
+.kc-brief-quote-box.kc-hindi .kc-script-lines li {
+  font-size: 15.5px;
+  line-height: 1.9;
+  letter-spacing: 0;
 }
 
 .kc-script-card__foot {
   display: flex;
   flex-direction: column;
   gap: 4px;
-  padding-top: 14px;
+  padding-top: 12px;
   border-top: 1px solid rgba(15, 17, 20, 0.08);
 }
 
-.kc-script-note {
+.kc-script-pickup {
   font-size: 13px;
-  color: #3f3d38;
+  line-height: 1.45;
+  color: #22242a;
+}
+
+.kc-script-pickup strong {
+  font-weight: 600;
+  color: #111317;
 }
 
 .kc-script-honesty {
   font-size: 12px;
   color: #6b675e;
+}
+
+@media (max-width: 639px) {
+  .kc-brief-metrics {
+    grid-template-columns: 1fr;
+  }
 }
 
 /* Right: Dark Obsidian AI-Powered Insights Card */
@@ -2623,8 +2827,10 @@ footer.closing .kc-logo-mark {
   z-index: 1;
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 16px;
+  justify-content: space-between;
+  gap: 14px;
+  height: 100%;
+  padding: 22px 24px;
 }
 
 .kc-insights-card__head {
@@ -2652,12 +2858,12 @@ footer.closing .kc-logo-mark {
 .kc-insight-steps {
   list-style: none;
   margin: 0;
-  padding: 0 4px 0 0;
+  padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  max-height: 185px;
-  overflow-y: auto;
+  gap: 8px;
+  max-height: none;
+  overflow: visible;
 }
 
 .kc-insight-step {
@@ -2827,7 +3033,7 @@ footer.closing .kc-logo-mark {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .kc-ask-status-pill {
+  .kc-ask-card .btn.btn--secondary.kc-ask-status-pill {
     position: static;
     align-self: flex-start;
   }
@@ -2942,8 +3148,11 @@ footer.closing .kc-logo-mark {
 #pipeline.kc-know-section {
   background: #f3efe4;
   color: #111317;
+  height: auto;
+  min-height: calc(var(--h, 1) * 100svh);
   padding-top: 96px;
   padding-bottom: 72px;
+  overflow: clip;
 }
 
 .kc-know-wrap {
@@ -3218,8 +3427,10 @@ footer.closing .kc-logo-mark {
   position: relative;
   background: #0d0f12;
   color: #f5f2eb;
+  height: auto;
+  min-height: calc(var(--h, 1) * 100svh);
   padding-top: 108px;
-  padding-bottom: 56px;
+  padding-bottom: 64px;
   overflow: hidden;
 }
 

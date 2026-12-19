@@ -22,6 +22,15 @@ import {
 } from "@/lib/api";
 import { CorridorFog3D } from "@/components/CorridorFog3D";
 
+function formatBriefingLines(text: string | undefined): string[] {
+  const trimmed = (text ?? "").trim();
+  if (!trimmed) return [];
+  return trimmed
+    .split(/(?<=[.!?।])\s+/)
+    .map((line) => line.trim())
+    .filter(Boolean);
+}
+
 const DEFAULT_DATE = "2026-12-20";
 
 function nextIsoDate(isoDate: string): string {
@@ -1157,28 +1166,86 @@ export function KohraApp() {
           <div className="kc-briefing-split">
             <div className="kc-script-card">
               <div className="kc-script-card__head">
-                <span className={lang === "hi" ? "kc-hindi" : ""}>
-                  {lang === "hi" ? "हिन्दी ब्रीफिंग" : "English briefing"}
+                <div className="kc-script-head__left">
+                  <span className={`kc-script-lang-pill${lang === "hi" ? " kc-hindi" : ""}`}>
+                    {lang === "hi" ? "हिन्दी · hi-IN" : "English · en-IN"}
+                  </span>
+                  <span className="kc-script-voice">Amazon Polly Kajal</span>
+                </div>
+                <span className={`kc-script-state${audioSrc ? " is-ready" : ""}`}>
+                  {audioSrc ? "MP3 ready" : "Script preview"}
                 </span>
-                <span className="kc-mono kc-voice-tag">Polly Kajal · neural</span>
               </div>
 
-              <blockquote
-                className={`kc-script-card__quote${lang === "hi" ? " kc-hindi" : ""}`}
+              <div className="kc-brief-metrics">
+                <div className="kc-brief-metric">
+                  <span className="kc-brief-metric__k">Arrival</span>
+                  <strong className="kc-mono kc-brief-metric__v">
+                    {schedTime} → {predTime}
+                  </strong>
+                </div>
+                <div className="kc-brief-metric">
+                  <span className="kc-brief-metric__k">Delay</span>
+                  <strong className={`kc-mono kc-brief-metric__v is-${tone}`}>
+                    {verdict
+                      ? verdict.delayMinutes > 0
+                        ? `+${verdict.delayMinutes} min`
+                        : "On time"
+                      : "--"}
+                  </strong>
+                </div>
+                <div className="kc-brief-metric">
+                  <span className="kc-brief-metric__k">Connection</span>
+                  <strong className="kc-mono kc-brief-metric__v">
+                    {verdict?.connection
+                      ? `${verdict.connection.trainNo} · ${verdict.connection.risk}`
+                      : "Single leg"}
+                  </strong>
+                </div>
+              </div>
+
+              <div
+                className={`kc-brief-quote-box${lang === "hi" ? " kc-hindi" : ""}`}
                 lang={lang === "hi" ? "hi" : "en"}
               >
-                {briefing.script?.[lang] ??
-                  "Waiting for the agent to finish the bilingual script."}
-              </blockquote>
+                <span className="kc-brief-quote-label">
+                  <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M11 5 6 9H3v6h3l5 4V5Z" />
+                    <path d="M15.5 8.5a5 5 0 0 1 0 7" />
+                  </svg>
+                  Spoken announcement
+                </span>
+                {(() => {
+                  const lines = formatBriefingLines(briefing.script?.[lang]);
+                  if (lines.length === 0) {
+                    return (
+                      <p className="kc-script-lead">
+                        Waiting for the agent to finish the bilingual script.
+                      </p>
+                    );
+                  }
+                  return (
+                    <>
+                      <p className="kc-script-lead">{lines[0]}</p>
+                      {lines.length > 1 ? (
+                        <ul className="kc-script-lines">
+                          {lines.slice(1).map((line, i) => (
+                            <li key={i}>{line}</li>
+                          ))}
+                        </ul>
+                      ) : null}
+                    </>
+                  );
+                })()}
+              </div>
 
               <div className="kc-script-card__foot">
-                <span className="kc-script-note">
-                  {audioSrc
-                    ? "Presigned S3 MP3 ready from Amazon Polly."
-                    : "Live MP3 plays when connected to the AWS API."}
+                <span className="kc-script-pickup">
+                  <strong>Pickup:</strong>{" "}
+                  {verdict?.pickupAdvice ?? "Computing departure window..."}
                 </span>
                 <span className="kc-script-honesty">
-                  Open-Meteo visibility is live. Demo delays are simulated.
+                  Open-Meteo visibility is live · Demo delays are simulated.
                 </span>
               </div>
             </div>
