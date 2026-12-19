@@ -3,7 +3,7 @@ import { CorridorMap3D } from "@/components/CorridorMap3D";
 
 function RedCheckIcon() {
   return (
-    <svg viewBox="0 0 20 20" width="18" height="18" fill="none" aria-hidden="true">
+    <svg viewBox="0 0 20 20" width="14" height="14" fill="none" aria-hidden="true">
       <circle cx="10" cy="10" r="10" fill="rgba(200, 16, 46, 0.14)" />
       <path
         d="m6.2 10.2 2.5 2.5 5.1-5.4"
@@ -145,8 +145,7 @@ export default function Home() {
             <div className="kc-know-grid">
               <div className="kc-know-copy">
                 <div className="kc-know-heading">
-                  <span className="kc-know-bar" aria-hidden="true" />
-                  <h2 id="pipeline-h">Know before you go</h2>
+                  <h2 id="pipeline-h">Corridor fog map and pipeline</h2>
                 </div>
                 <p className="kc-know-lead">
                   See corridor fog pockets, arrival shifts, and connection risk before leaving for
@@ -154,29 +153,29 @@ export default function Home() {
                 </p>
                 <ul className="kc-know-list">
                   <li>
-                    <RedCheckIcon />
-                    <div>
+                    <div className="kc-know-list__title">
                       <strong>Live fog updates</strong>
-                      <span>Open-Meteo hourly station visibility</span>
+                      <RedCheckIcon />
                     </div>
+                    <span>Open-Meteo hourly station visibility</span>
                   </li>
                   <li>
-                    <RedCheckIcon />
-                    <div>
+                    <div className="kc-know-list__title">
                       <strong>Delay predictions</strong>
-                      <span>Deterministic cascade engine in Python</span>
+                      <RedCheckIcon />
                     </div>
+                    <span>Deterministic cascade engine in Python</span>
                   </li>
                   <li>
-                    <RedCheckIcon />
-                    <div>
+                    <div className="kc-know-list__title">
                       <strong>Connection and pickup advice</strong>
-                      <span>Strands, Bedrock Nova Pro, and Polly Kajal</span>
+                      <RedCheckIcon />
                     </div>
+                    <span>Strands, Bedrock Nova Pro, and Polly Kajal</span>
                   </li>
                 </ul>
                 <div>
-                  <a className="btn kc-btn-dark" href="#board">
+                  <a className="btn btn--secondary" href="#board">
                     Check train status
                   </a>
                 </div>
@@ -223,6 +222,8 @@ export default function Home() {
           <img
             className="kc-traveller-bg"
             src="/images/traveller-platform.jpg"
+            srcSet="/images/traveller-platform-640.jpg 640w, /images/traveller-platform.jpg 1344w"
+            sizes="(max-width: 639px) 100vw, 1440px"
             alt=""
             width={1344}
             height={756}
@@ -235,7 +236,7 @@ export default function Home() {
                 suppressHydrationWarning
                 dangerouslySetInnerHTML={{
                   __html:
-                    '<h2 id="guide-h" class="mo-la__type kc-traveller-h2">Built for every traveller</h2>',
+                    '<h2 id="guide-h" class="mo-la__type kc-traveller-h2">Overnight rail fog architecture</h2>',
                 }}
               />
               <p className="kc-traveller-sub">
@@ -248,21 +249,21 @@ export default function Home() {
                 <span className="kc-traveller-icon" aria-hidden="true">
                   <ShieldIcon />
                 </span>
-                <h3>Deterministic</h3>
+                <h3>Python delay cascade</h3>
                 <p>Cascade math runs in Python before the model writes a word.</p>
               </div>
               <div className="kc-traveller-card">
                 <span className="kc-traveller-icon" aria-hidden="true">
                   <ZapIcon />
                 </span>
-                <h3>Live trace</h3>
+                <h3>DynamoDB step trace</h3>
                 <p>Every Open-Meteo check and Bedrock step logs to DynamoDB.</p>
               </div>
               <div className="kc-traveller-card">
                 <span className="kc-traveller-icon" aria-hidden="true">
                   <GlobeIcon />
                 </span>
-                <h3>Multilingual</h3>
+                <h3>Polly Kajal voice tracks</h3>
                 <p>English and Hindi voice briefings via Amazon Polly Kajal.</p>
               </div>
             </div>

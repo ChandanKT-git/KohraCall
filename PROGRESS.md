@@ -109,11 +109,16 @@
   - Pruned unused kit demo files from `web/public/assets/` (38 MB → 412 KB, 14 runtime files kept) and ignored `.taste-skill/` in `.gitignore`.
   - Verified: `next build` static export clean, `eslint` clean, `node lib/api.test.mjs` (`3/3`), screenshots reviewed at `1440`, `768`, and `390` (`heights 1 1 1 1 1 1` desktop, `1 2 2 2 1 1` mobile).
 
-- [ ] **Phase 7 — Design Gate Verification & Live API Wiring**
-  - Implement `pollBriefing(id, onUpdate, signal)` (~1 s interval + timeout/error states) in `web/lib/api.ts`.
-  - Run `cd web && npm run build && npm run lint` (`web/out`).
-  - Run `/design-taste-frontend` checks (`copy-lint.mjs`, `consistency.mjs`, `layout/check.mjs`, `perf.mjs`, `gate.mjs`) across `1440`, `768`, `390`, documenting any functional-app waivers in `.taste-skill/waivers.json`.
-  - Point `NEXT_PUBLIC_API_URL` at Phase 5's `ApiUrl` (`NEXT_PUBLIC_USE_MOCK=0`) and verify live browser flow + audio playback.
+- [x] **Phase 7 — Design Gate Verification & Live API Wiring**
+  - Fixed live-API integration bugs in `web/components/KohraApp.tsx`: complete 2-leg `SCENARIO_PRESETS` (so `kanpur-fog-night` and `rajdhani-corridor-fog` keep their connection risk on live runs), `DEFAULT_DATE = "2026-12-20"` for live Open-Meteo checks, editable/auto-advancing `leg2Date`, and `<audio key={audioSrc}>` lifecycle with safe `play()` promise handling.
+  - Restored missing kit runtime file `web/public/assets/ui/ui.js` (fixed `layout.js` 404).
+  - Resolved all fixable `/design-taste-frontend` findings (from 27 open FAILs down to 0 open FAILs with 3 documented 16px card-padding waivers in `web/.taste-skill/waivers.json`): unified pill button system matching `system.css` specificity, flush `.wrap` hero strip & mobile nav, domain-noun headings, compact `#board` and `#briefing` vertical rhythm fitting within 900px, `.kc-others-card` hole cleared, `#pipeline` `align-items: start` without horizontal rule, and 3D canvas badges moved off `<canvas>`.
+  - Added 640px mobile JPEG variants (`web/public/images/*-640.jpg`) + `srcSet`/`sizes` so `perf.mjs` passes cleanly (`0 FAIL, 5 WARN`; mobile transfer `428.6 KiB`, images `67.9 KiB`, CLS `0.000`, LCP `128–180 ms`).
+  - Verified: `copy-lint.mjs` `0 FAIL, 1 WARN`; `gate.mjs out/index.html` **`GATE: PASS`** (round 2/3, 3 waivers); `next build`, `eslint`, and `node lib/api.test.mjs` (`3/3`) clean.
+  - Wired `web/.env.local` (gitignored) to live `ApiUrl` (`NEXT_PUBLIC_USE_MOCK=0`) and verified end-to-end in browser (`http://127.0.0.1:3005`):
+    - Initial load: `0` console/CORS/network errors (`OPTIONS /trains` `204`, `GET /trains` `200`).
+    - 1-click **Try live fog scenario** (`542bd0483b30`): `DONE · 8 steps · 6778 ms`, `RED`, `+135 min` (`07:00 -> 09:15`), `12011 · -115m · HIGH`, EN MP3 played (`14.33s`, `readyState: 4`), HI MP3 loaded (`16.01s`, `readyState: 4`).
+    - Custom live Open-Meteo trip (`12451` `CNB -> NDLS`, `57864d5a95b5`): `DONE · 8 steps · 11021 ms`, `Open-Meteo live` (`ETW 3540 m`, `Clear`), `GREEN`, `On time` (`05:55 -> 05:55`). Note: generated Hindi wording for `12451` was awkward — optional prompt polish for Phase 8.
 
 ---
 

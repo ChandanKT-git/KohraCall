@@ -489,42 +489,47 @@ export function CorridorFog3D({ points, trainLabel, tone }: CorridorFog3DProps) 
   const pal = TONE_PALETTE[tone];
 
   return (
-    <div ref={wrapRef} className="kc-3d-wrap">
-      <canvas
-        ref={canvasRef}
-        className="kc-3d-canvas"
-        aria-label={`Interactive 3D fog corridor for train ${trainLabel}. Drag to tilt view.`}
-        onPointerDown={onPointerDown}
-        onPointerMove={onPointerMove}
-        onPointerUp={onPointerUp}
-        onPointerCancel={onPointerUp}
-      />
+    <div className="kc-3d-card-body">
+      <div ref={wrapRef} className="kc-3d-wrap">
+        <canvas
+          ref={canvasRef}
+          className="kc-3d-canvas"
+          aria-label={`Interactive 3D fog corridor for train ${trainLabel}. Drag to tilt view.`}
+          onPointerDown={onPointerDown}
+          onPointerMove={onPointerMove}
+          onPointerUp={onPointerUp}
+          onPointerCancel={onPointerUp}
+        />
+        <button
+          type="button"
+          className="kc-3d-toggle"
+          aria-label={paused ? "Play 3D corridor motion" : "Pause 3D corridor motion"}
+          onClick={() => setPaused((p) => !p)}
+        >
+          {paused ? (
+            <svg viewBox="0 0 16 16" width="12" height="12" fill="currentColor" aria-hidden="true">
+              <path d="M4 2.5 13 8l-9 5.5V2.5Z" />
+            </svg>
+          ) : (
+            <svg viewBox="0 0 16 16" width="12" height="12" fill="currentColor" aria-hidden="true">
+              <rect x="3.5" y="2.5" width="3" height="11" rx="0.8" />
+              <rect x="9.5" y="2.5" width="3" height="11" rx="0.8" />
+            </svg>
+          )}
+        </button>
+      </div>
       {worstPoint ? (
-        <div className="kc-3d-badge" style={{ borderColor: pal.badgeBorder }}>
-          <span className="kc-3d-badge__dot" style={{ background: pal.badgeDot }} />
-          <span>
-            {worstPoint.meters < 150 ? "Dense fog" : worstPoint.meters < 400 ? "Mist" : "Clear"}{" "}
-            · {worstPoint.code} {worstPoint.meters}m
-          </span>
+        <div className="kc-3d-meta-bar">
+          <div className="kc-3d-badge" style={{ borderColor: pal.badgeBorder }}>
+            <span className="kc-3d-badge__dot" style={{ background: pal.badgeDot }} />
+            <span>
+              {worstPoint.meters < 150 ? "Dense fog" : worstPoint.meters < 400 ? "Mist" : "Clear"}{" "}
+              · {worstPoint.code} {worstPoint.meters}m
+            </span>
+          </div>
+          <span className="kc-mono kc-3d-drag-note">Drag to tilt</span>
         </div>
       ) : null}
-      <button
-        type="button"
-        className="kc-3d-toggle"
-        aria-label={paused ? "Play 3D corridor motion" : "Pause 3D corridor motion"}
-        onClick={() => setPaused((p) => !p)}
-      >
-        {paused ? (
-          <svg viewBox="0 0 16 16" width="12" height="12" fill="currentColor" aria-hidden="true">
-            <path d="M4 2.5 13 8l-9 5.5V2.5Z" />
-          </svg>
-        ) : (
-          <svg viewBox="0 0 16 16" width="12" height="12" fill="currentColor" aria-hidden="true">
-            <rect x="3.5" y="2.5" width="3" height="11" rx="0.8" />
-            <rect x="9.5" y="2.5" width="3" height="11" rx="0.8" />
-          </svg>
-        )}
-      </button>
     </div>
   );
 }

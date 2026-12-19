@@ -416,40 +416,44 @@ export function CorridorMap3D() {
   }
 
   return (
-    <div ref={wrapRef} className="kc-map3d-wrap">
-      <canvas
-        ref={canvasRef}
-        className="kc-map3d-canvas"
-        aria-label="Interactive 3D topographic fog map showing Kanpur to Etawah dense fog corridor. Drag to tilt."
-        onPointerDown={onPointerDown}
-        onPointerMove={onPointerMove}
-        onPointerUp={onPointerUp}
-        onPointerCancel={onPointerUp}
-      />
-      <div className="kc-map3d-callout">
-        <span className="kc-map3d-callout__dot" aria-hidden="true" />
-        <div>
-          <strong>High fog</strong>
-          <span>Visibility: 40 m · CNB to ETW</span>
+    <div className="kc-map3d-card">
+      <div className="kc-map3d-bar">
+        <div className="kc-map3d-callout">
+          <span className="kc-map3d-callout__dot" aria-hidden="true" />
+          <div>
+            <strong>High fog</strong>
+            <span>Visibility: 40 m · CNB to ETW</span>
+          </div>
         </div>
+        <button
+          type="button"
+          className="kc-map3d-toggle"
+          aria-label={paused ? "Play 3D map motion" : "Pause 3D map motion"}
+          onClick={() => setPaused((p) => !p)}
+        >
+          {paused ? (
+            <svg viewBox="0 0 16 16" width="12" height="12" fill="currentColor" aria-hidden="true">
+              <path d="M4 2.5 13 8l-9 5.5V2.5Z" />
+            </svg>
+          ) : (
+            <svg viewBox="0 0 16 16" width="12" height="12" fill="currentColor" aria-hidden="true">
+              <rect x="3.5" y="2.5" width="3" height="11" rx="0.8" />
+              <rect x="9.5" y="2.5" width="3" height="11" rx="0.8" />
+            </svg>
+          )}
+        </button>
       </div>
-      <button
-        type="button"
-        className="kc-map3d-toggle"
-        aria-label={paused ? "Play 3D map motion" : "Pause 3D map motion"}
-        onClick={() => setPaused((p) => !p)}
-      >
-        {paused ? (
-          <svg viewBox="0 0 16 16" width="12" height="12" fill="currentColor" aria-hidden="true">
-            <path d="M4 2.5 13 8l-9 5.5V2.5Z" />
-          </svg>
-        ) : (
-          <svg viewBox="0 0 16 16" width="12" height="12" fill="currentColor" aria-hidden="true">
-            <rect x="3.5" y="2.5" width="3" height="11" rx="0.8" />
-            <rect x="9.5" y="2.5" width="3" height="11" rx="0.8" />
-          </svg>
-        )}
-      </button>
+      <div ref={wrapRef} className="kc-map3d-wrap">
+        <canvas
+          ref={canvasRef}
+          className="kc-map3d-canvas"
+          aria-label="Interactive 3D topographic fog map showing Kanpur to Etawah dense fog corridor. Drag to tilt."
+          onPointerDown={onPointerDown}
+          onPointerMove={onPointerMove}
+          onPointerUp={onPointerUp}
+          onPointerCancel={onPointerUp}
+        />
+      </div>
     </div>
   );
 }

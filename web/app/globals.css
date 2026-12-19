@@ -486,7 +486,7 @@
 }
 
 .kc-form-row--3 {
-  grid-template-columns: 2fr 1fr 1fr;
+  grid-template-columns: 1.8fr 0.9fr 0.9fr 1.2fr;
 }
 
 .kc-field {
@@ -901,12 +901,10 @@ footer#contact .close__word {
   overflow: visible;
 }
 
-/* Keep header toggle inside 320px phone viewport */
+/* Keep header toggle inside 320px phone viewport while staying flush with .wrap at 390px */
 @media (max-width: 420px) {
   header.nav .wrap.nav__bar {
-    gap: 6px;
-    padding-inline: 12px;
-    width: 100%;
+    gap: 8px;
   }
   header.nav .nav__logo {
     font-size: 16px;
@@ -924,6 +922,13 @@ footer#contact .close__word {
   }
   header.nav .nav__toggle {
     flex: 0 0 44px;
+  }
+}
+@media (max-width: 350px) {
+  header.nav .wrap.nav__bar {
+    gap: 6px;
+    padding-inline: 10px;
+    width: 100%;
   }
 }
 @media (max-width: 1023px) {
@@ -1172,23 +1177,42 @@ header.nav.kc-nav .nav__link:hover {
   color: #ffffff;
 }
 
-header.nav.kc-nav .nav__actions .btn--primary {
+html[data-buttons="pill"] body header.nav.kc-nav .nav__actions .btn--primary,
+html[data-buttons="pill"] body :is(a, button).btn.btn--primary {
+  height: 44px;
+  padding-inline: 20px;
   background: var(--kc-crimson);
-  border-color: var(--kc-crimson);
+  border: 1px solid var(--kc-crimson);
+  border-radius: 999px;
   color: #ffffff;
+  font-size: 14px;
   font-weight: 600;
   white-space: nowrap;
 }
 
-.btn--primary {
-  background: var(--kc-crimson);
-  border-color: var(--kc-crimson);
+html[data-buttons="pill"] body header.nav.kc-nav .nav__actions .btn--primary:hover,
+html[data-buttons="pill"] body :is(a, button).btn.btn--primary:hover {
+  background: #b51f30;
+  border-color: #b51f30;
   color: #ffffff;
 }
 
-.btn--primary:hover {
-  background: #b51f30;
-  border-color: #b51f30;
+html[data-buttons="pill"] body :is(a, button).btn.btn--secondary {
+  height: 44px;
+  padding-inline: 20px;
+  background: #14161a;
+  border: 1px solid #14161a;
+  border-radius: 999px;
+  color: #f5f2eb;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+html[data-buttons="pill"] body :is(a, button).btn.btn--secondary:hover {
+  background: #23262e;
+  border-color: #23262e;
+  color: #ffffff;
 }
 
 /* Hero container */
@@ -1197,7 +1221,7 @@ header.nav.kc-nav .nav__actions .btn--primary {
   background: #0d0f11;
   color: #f5f2eb;
   overflow: hidden;
-  padding-bottom: 72px;
+  padding-bottom: 44px;
 }
 
 #top section.hero.hero--photo.kc-hero > .hero__bg.kc-hero__bg {
@@ -1216,12 +1240,12 @@ header.nav.kc-nav .nav__actions .btn--primary {
   display: flex;
   flex-direction: column;
   justify-content: center;
-  padding-bottom: 128px;
+  padding-bottom: 108px;
 }
 
 #top section.hero.hero--photo.kc-hero .kc-hero__text {
-  width: min(560px, 52%);
-  max-width: 560px;
+  width: min(620px, 56%);
+  max-width: 620px;
   display: flex;
   flex-direction: column;
   gap: 18px;
@@ -1239,10 +1263,10 @@ header.nav.kc-nav .nav__actions .btn--primary {
 .kc-hero__brand {
   display: block;
   font-family: var(--font-display);
-  font-size: clamp(50px, 5.4vw, 78px);
+  font-size: clamp(36px, 4.1vw, 56px);
   font-weight: 800;
-  line-height: 0.98;
-  letter-spacing: -0.04em;
+  line-height: 1.04;
+  letter-spacing: -0.035em;
   color: #ffffff;
 }
 
@@ -1250,19 +1274,8 @@ header.nav.kc-nav .nav__actions .btn--primary {
   color: #e0283f;
 }
 
-.kc-hero__sub {
-  display: block;
-  margin: -4px 0 0;
-  font-family: var(--font-display);
-  font-size: clamp(21px, 1.85vw, 28px);
-  font-weight: 500;
-  line-height: 1.24;
-  letter-spacing: -0.02em;
-  color: #f0ece2;
-}
-
 #top section.hero.hero--photo.kc-hero .kc-hero__lead {
-  max-width: 44ch;
+  max-width: 48ch;
   margin: 2px 0 0;
   font-size: 16px;
   line-height: 1.55;
@@ -1274,47 +1287,23 @@ header.nav.kc-nav .nav__actions .btn--primary {
   gap: 12px;
 }
 
-#top section.hero.hero--photo.kc-hero .btn--primary {
-  background: var(--kc-crimson);
-  border-color: var(--kc-crimson);
-  color: #ffffff;
-  font-weight: 600;
-}
-
-#top section.hero.hero--photo.kc-hero .btn--primary:hover {
-  background: #b51f30;
-  border-color: #b51f30;
-}
-
-#top section.hero.hero--photo.kc-hero .btn--secondary.kc-hero__secondary {
-  background: rgba(20, 22, 26, 0.72);
-  border: 1px solid rgba(255, 255, 255, 0.24);
-  color: #f5f2eb;
-  font-weight: 500;
-  backdrop-filter: blur(8px);
-}
-
-#top section.hero.hero--photo.kc-hero .btn--secondary.kc-hero__secondary:hover {
-  background: rgba(34, 37, 44, 0.88);
-  border-color: rgba(255, 255, 255, 0.4);
-}
-
-/* Bottom 4-column translucent capability bar */
+/* Bottom 4-column capability strip — flush with .wrap edges, dark scrim for contrast */
 #top section.hero.hero--photo.kc-hero .kc-hero-strip {
   position: absolute;
   left: 0;
   right: 0;
-  bottom: 14px;
+  bottom: 0;
   margin: 0;
-  padding: 18px 26px;
+  padding: 14px 0;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  column-gap: 20px;
+  column-gap: 24px;
   row-gap: 0;
-  background: rgba(13, 15, 17, 0.72);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: 14px;
-  backdrop-filter: blur(12px);
+  background: rgba(13, 15, 17, 0.86);
+  border: 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 0;
+  backdrop-filter: none;
 }
 
 #top section.hero.hero--photo.kc-hero .kc-hero-strip > .kc-hero-strip__item {
@@ -1322,7 +1311,7 @@ header.nav.kc-nav .nav__actions .btn--primary {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding-right: 16px;
+  padding: 0 16px 0 0;
   border-right: 1px solid rgba(255, 255, 255, 0.12);
   min-width: 0;
 }
@@ -1354,26 +1343,13 @@ header.nav.kc-nav .nav__actions .btn--primary {
   margin-top: 3px;
   font-size: 13px;
   line-height: 1.25;
-  color: #b5b3ac;
+  color: #e6e3da;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-/* Decorative curved bottom wave + crimson ribbon */
-.kc-hero__wave {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -1px;
-  width: 100%;
-  height: 54px;
-  z-index: 3;
-  pointer-events: none;
-  display: block;
-}
-
-/* Keep dark hero styling on tablet & mobile */
+/* Mobile hero layout */
 @media (max-width: 1023px) {
   #top section.hero.hero--photo.kc-hero {
     --photo: 38svh;
@@ -1406,26 +1382,18 @@ header.nav.kc-nav .nav__actions .btn--primary {
   #top section.hero.hero--photo.kc-hero .kc-hero-strip {
     display: none;
   }
-
-  .kc-hero__wave {
-    height: 34px;
-  }
 }
 
 @media (max-width: 639px) {
   #top section.hero.hero--photo.kc-hero {
-    --photo: 34svh;
+    --photo: 30svh;
     padding-top: calc(var(--nav) + var(--photo) + 18px);
-    padding-bottom: 36px;
+    padding-bottom: 44px;
   }
 
   .kc-hero__brand {
-    font-size: 44px;
-  }
-
-  .kc-hero__sub {
-    font-size: 20px;
-    margin-top: 10px;
+    font-size: 32px;
+    line-height: 1.08;
   }
 
   #top section.hero.hero--photo.kc-hero .kc-hero__lead {
@@ -1446,10 +1414,6 @@ header.nav.kc-nav .nav__actions .btn--primary {
   header.nav.kc-nav .nav__actions .btn {
     padding-inline: 12px;
     font-size: 13px;
-  }
-
-  .kc-hero__wave {
-    height: 26px;
   }
 }
 
@@ -1473,8 +1437,8 @@ footer.closing .kc-logo-mark {
 #board.kc-dash-section {
   background: var(--p-inv-bg);
   color: var(--p-inv-ink);
-  padding-top: 96px;
-  padding-bottom: 44px;
+  padding-top: 84px;
+  padding-bottom: 72px;
 }
 
 .kc-dash-head {
@@ -1482,12 +1446,12 @@ footer.closing .kc-logo-mark {
   align-items: baseline;
   justify-content: space-between;
   gap: 16px;
-  margin-bottom: 16px;
+  margin-bottom: 10px;
 }
 
 .kc-dash-head h2 {
   margin: 0;
-  font-size: clamp(28px, 2.6vw, 38px);
+  font-size: clamp(28px, 2.4vw, 36px);
   font-weight: 700;
   letter-spacing: -0.03em;
   color: #f5f2eb;
@@ -1499,54 +1463,66 @@ footer.closing .kc-logo-mark {
   color: #9e9fa8;
 }
 
-/* Dashboard Frame */
+/* Dashboard Frame — horizontal single-row top bar so grid stays flush to .wrap edges */
 .kc-dash {
-  display: grid;
-  grid-template-columns: 196px minmax(0, 1fr);
-  min-height: 580px;
-  background: #111317;
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  border-radius: 18px;
-  overflow: hidden;
-  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.45);
-}
-
-/* Left Rail */
-.kc-dash__rail {
   display: flex;
   flex-direction: column;
-  gap: 24px;
-  padding: 20px 14px;
-  background: #0d0f12;
-  border-right: 1px solid rgba(255, 255, 255, 0.08);
+  gap: 12px;
+  min-height: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  overflow: visible;
+  box-shadow: none;
+}
+
+/* Top Rail Bar */
+.kc-dash__rail {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 12px;
+  background: #14171d;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 14px;
+}
+
+.kc-dash__rail-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: none;
 }
 
 .kc-dash__brand {
   display: flex;
   align-items: center;
   gap: 9px;
-  padding: 0 8px;
-  font-size: 16px;
+  padding: 0 6px;
+  font-size: 15px;
   font-weight: 700;
   letter-spacing: -0.02em;
   color: #f5f2eb;
+  flex: none;
 }
 
 .kc-dash__nav {
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
   gap: 6px;
 }
 
 .kc-dash__nav-btn {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 10px;
-  width: 100%;
-  min-height: 44px;
-  padding: 0 12px;
+  gap: 8px;
+  width: auto;
+  min-height: 40px;
+  padding: 0 14px;
   border: 0;
-  border-radius: 10px;
+  border-radius: 8px;
   background: transparent;
   color: #b4b6be;
   font-family: inherit;
@@ -1577,26 +1553,27 @@ footer.closing .kc-logo-mark {
 }
 
 .kc-dash__live-foot {
-  margin-top: auto;
+  margin-top: 0;
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 12px 12px;
-  border-radius: 10px;
+  gap: 9px;
+  padding: 6px 12px;
+  border-radius: 8px;
   background: rgba(255, 255, 255, 0.03);
   border: 1px solid rgba(255, 255, 255, 0.07);
+  flex: none;
 }
 
 .kc-dash__live-foot strong {
   display: block;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 600;
   color: #f5f2eb;
 }
 
 .kc-dash__live-foot span {
   display: block;
-  font-size: 12px;
+  font-size: 11px;
   color: #9698a1;
 }
 
@@ -1614,12 +1591,12 @@ footer.closing .kc-logo-mark {
   box-shadow: 0 0 8px rgba(242, 169, 0, 0.7);
 }
 
-/* Main area */
+/* Main area — zero outer horizontal padding so splits match .wrap */
 .kc-dash__main {
   display: flex;
   flex-direction: column;
   gap: 16px;
-  padding: 18px 22px 20px;
+  padding: 0;
   min-width: 0;
 }
 
@@ -1719,11 +1696,12 @@ footer.closing .kc-logo-mark {
   color: #f5f2eb;
 }
 
-/* Dashboard Content Grid */
+/* Dashboard Content Grid — shared k=6 split line */
 .kc-dash__grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.55fr) minmax(240px, 0.85fr);
-  gap: 16px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  align-items: start;
   flex: 1;
   min-height: 0;
 }
@@ -1731,7 +1709,7 @@ footer.closing .kc-logo-mark {
 .kc-dash__left {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 12px;
   min-width: 0;
 }
 
@@ -1739,8 +1717,8 @@ footer.closing .kc-logo-mark {
 .kc-train-card {
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  padding: 18px 20px;
+  gap: 10px;
+  padding: 14px 16px;
   background: #16191f;
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 14px;
@@ -1911,8 +1889,8 @@ footer.closing .kc-logo-mark {
 .kc-corridor-3d-card {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 12px 14px 14px;
+  gap: 6px;
+  padding: 10px 12px;
   background: #14171c;
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 14px;
@@ -1934,10 +1912,16 @@ footer.closing .kc-logo-mark {
   color: #9698a1;
 }
 
+.kc-3d-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
 .kc-3d-wrap {
   position: relative;
   width: 100%;
-  height: 230px;
+  height: 224px;
   border-radius: 10px;
   overflow: hidden;
   background: #0b0d10;
@@ -1958,22 +1942,30 @@ footer.closing .kc-logo-mark {
   cursor: grabbing;
 }
 
+.kc-3d-meta-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
 .kc-3d-badge {
-  position: absolute;
-  top: 10px;
-  left: 10px;
+  position: static;
   display: inline-flex;
   align-items: center;
   gap: 7px;
   padding: 5px 10px;
-  border-radius: 999px;
+  border-radius: 6px;
   background: rgba(13, 15, 18, 0.84);
   border: 1px solid rgba(224, 40, 63, 0.45);
-  backdrop-filter: blur(8px);
   font-family: var(--font-mono);
   font-size: 12px;
   color: #f5f2eb;
-  pointer-events: none;
+}
+
+.kc-3d-drag-note {
+  font-size: 11px;
+  color: #9698a1;
 }
 
 .kc-3d-badge__dot {
@@ -2119,8 +2111,8 @@ footer.closing .kc-logo-mark {
 }
 
 .kc-others-note {
-  margin: auto 0 0;
-  padding-top: 12px;
+  margin: 4px 0 0;
+  padding-top: 10px;
   border-top: 1px solid rgba(255, 255, 255, 0.07);
   font-size: 12px;
   color: #8f929b;
@@ -2230,7 +2222,7 @@ footer.closing .kc-logo-mark {
   }
 
   .kc-dash__main {
-    padding: 14px;
+    padding: 0;
   }
 
   .kc-dash__topbar {
@@ -2284,7 +2276,7 @@ footer.closing .kc-logo-mark {
   }
 
   .kc-3d-wrap {
-    height: 195px;
+    height: 300px;
   }
 }
 
@@ -2295,14 +2287,35 @@ footer.closing .kc-logo-mark {
 #briefing.kc-briefing-section {
   background: #e9e3d5;
   color: #0f1114;
-  padding-top: 92px;
-  padding-bottom: 36px;
+  padding-top: 84px;
+  padding-bottom: 72px;
 }
 
 .kc-briefing-wrap {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 14px;
+}
+
+.kc-briefing-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.kc-briefing-head h2 {
+  margin: 0;
+  font-size: clamp(28px, 2.4vw, 36px);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: #111317;
+}
+
+.kc-briefing-head__meta {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: #55524b;
 }
 
 /* Top warm sandstone Ask KohraCall card */
@@ -2311,9 +2324,9 @@ footer.closing .kc-logo-mark {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 18px;
-  min-height: 238px;
-  padding: 26px 32px;
+  gap: 10px;
+  min-height: 146px;
+  padding: 16px;
   border-radius: 20px;
   background: #f3efe4;
   border: 1px solid rgba(15, 17, 20, 0.08);
@@ -2362,9 +2375,10 @@ footer.closing .kc-logo-mark {
   color: var(--kc-crimson);
 }
 
-.kc-ask-card__brand h2 {
+.kc-ask-title {
+  display: block;
   margin: 0;
-  font-size: clamp(26px, 2.3vw, 34px);
+  font-size: clamp(22px, 2vw, 28px);
   font-weight: 700;
   letter-spacing: -0.03em;
   line-height: 1.08;
@@ -2484,44 +2498,33 @@ footer.closing .kc-logo-mark {
 
 .kc-ask-chip {
   min-height: 32px;
-  padding: 0 13px;
-  border-radius: 999px;
-  border: 1px solid rgba(15, 17, 20, 0.12);
-  background: rgba(255, 255, 255, 0.72);
-  color: #2c2b27;
+  padding: 4px 2px;
+  border-radius: 0;
+  border: 0;
+  background: transparent;
+  color: #1c1e22;
   font-family: inherit;
   font-size: 13px;
-  font-weight: 500;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
   cursor: pointer;
-  transition: background 150ms ease, border-color 150ms ease;
+  transition: color 150ms ease;
 }
 
 .kc-ask-chip:hover {
-  background: #ffffff;
-  border-color: rgba(200, 16, 46, 0.35);
+  color: var(--kc-crimson);
 }
 
-/* Floating glass pill on locomotive side */
+/* Floating secondary CTA on locomotive side */
 .kc-ask-status-pill {
   position: absolute;
-  right: 26px;
-  bottom: 24px;
+  right: 16px;
+  bottom: 16px;
   z-index: 2;
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  min-height: 38px;
-  padding: 0 16px;
-  border-radius: 999px;
-  border: 1px solid rgba(15, 17, 20, 0.14);
-  background: rgba(255, 255, 255, 0.88);
-  backdrop-filter: blur(10px);
-  color: #111317;
-  font-family: inherit;
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-  box-shadow: 0 10px 26px rgba(15, 17, 20, 0.12);
 }
 
 .kc-ask-status-pill:disabled {
@@ -2529,11 +2532,12 @@ footer.closing .kc-logo-mark {
   opacity: 0.92;
 }
 
-/* Bottom 2-column split */
+/* Bottom 2-column split — shared k=6 split line */
 .kc-briefing-split {
   display: grid;
-  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.18fr);
-  gap: 18px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  align-items: stretch;
   min-height: 0;
 }
 
@@ -2542,8 +2546,8 @@ footer.closing .kc-logo-mark {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 16px;
-  padding: 24px 26px;
+  gap: 10px;
+  padding: 16px;
   border-radius: 18px;
   background: #f7f4ec;
   border: 1px solid rgba(15, 17, 20, 0.08);
@@ -2619,8 +2623,8 @@ footer.closing .kc-logo-mark {
   z-index: 1;
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  padding: 22px 26px;
+  gap: 10px;
+  padding: 16px;
 }
 
 .kc-insights-card__head {
@@ -2651,8 +2655,8 @@ footer.closing .kc-logo-mark {
   padding: 0 4px 0 0;
   display: flex;
   flex-direction: column;
-  gap: 9px;
-  max-height: 225px;
+  gap: 6px;
+  max-height: 185px;
   overflow-y: auto;
 }
 
@@ -2811,21 +2815,6 @@ footer.closing .kc-logo-mark {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  min-height: 38px;
-  padding: 0 15px;
-  border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  background: rgba(22, 24, 30, 0.85);
-  color: #f5f2eb;
-  font-family: inherit;
-  font-size: 13px;
-  font-weight: 500;
-  cursor: pointer;
-  white-space: nowrap;
-}
-
-.kc-listen-toggle:hover {
-  background: rgba(36, 40, 48, 0.96);
 }
 
 @media (max-width: 1023px) {
@@ -2967,9 +2956,9 @@ footer.closing .kc-logo-mark {
 
 .kc-know-grid {
   display: grid;
-  grid-template-columns: minmax(0, 0.86fr) minmax(0, 1.14fr);
-  align-items: center;
-  gap: 40px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 24px;
 }
 
 .kc-know-copy {
@@ -3023,13 +3012,20 @@ footer.closing .kc-logo-mark {
 
 .kc-know-list li {
   display: flex;
+  flex-direction: column;
   align-items: flex-start;
-  gap: 12px;
+  gap: 2px;
+}
+
+.kc-know-list__title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .kc-know-list svg {
   flex: none;
-  margin-top: 2px;
+  margin-top: 0;
 }
 
 .kc-know-list strong {
@@ -3080,10 +3076,26 @@ footer.closing .kc-logo-mark {
   background: #ece5d6;
 }
 
+.kc-map3d-card {
+  display: flex;
+  flex-direction: column;
+}
+
+.kc-map3d-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  background: #14171d;
+  color: #f5f2eb;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
 .kc-map3d-wrap {
   position: relative;
   width: 100%;
-  height: 345px;
+  height: 330px;
   overflow: hidden;
 }
 
@@ -3102,20 +3114,17 @@ footer.closing .kc-logo-mark {
 }
 
 .kc-map3d-callout {
-  position: absolute;
-  top: 16px;
-  right: 16px;
+  position: static;
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 10px 14px;
-  border-radius: 12px;
-  background: rgba(15, 17, 21, 0.9);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  border: 0;
   color: #f5f2eb;
-  backdrop-filter: blur(10px);
-  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.22);
-  pointer-events: none;
+  backdrop-filter: none;
+  box-shadow: none;
 }
 
 .kc-map3d-callout__dot {
@@ -3143,33 +3152,31 @@ footer.closing .kc-logo-mark {
 }
 
 .kc-map3d-toggle {
-  position: absolute;
-  right: 14px;
-  bottom: 14px;
+  position: static;
   width: 34px;
   height: 34px;
   display: grid;
   place-items: center;
-  border-radius: 999px;
-  border: 1px solid rgba(17, 19, 23, 0.14);
-  background: rgba(255, 255, 255, 0.88);
-  color: #111317;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.08);
+  color: #f5f2eb;
   cursor: pointer;
 }
 
 .kc-map3d-toggle:hover {
-  background: #ffffff;
+  background: rgba(255, 255, 255, 0.16);
 }
 
-/* Compact 4-step AWS Architecture Strip */
+/* Compact 4-step AWS Architecture Strip — sits directly on section ground flush to .wrap */
 .kc-arch-strip {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 14px;
-  padding: 18px 20px;
-  border-radius: 16px;
-  background: #e8e1d2;
-  border: 1px solid rgba(17, 19, 23, 0.08);
+  gap: 24px;
+  padding: 12px 0 0;
+  border-radius: 0;
+  background: transparent;
+  border: 0;
 }
 
 .kc-arch-cell {

@@ -22,7 +22,35 @@ import {
 } from "@/lib/api";
 import { CorridorFog3D } from "@/components/CorridorFog3D";
 
-const DEFAULT_DATE = "2026-12-18";
+const DEFAULT_DATE = "2026-12-20";
+
+function nextIsoDate(isoDate: string): string {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(isoDate);
+  if (!m) return "2026-12-21";
+  const dt = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]) + 1));
+  return dt.toISOString().slice(0, 10);
+}
+
+const SCENARIO_PRESETS: Record<string, { legs: LegInput[]; travelMinutes: number }> = {
+  "kanpur-fog-night": {
+    legs: [
+      { trainNo: "12417", from: "PRYJ", to: "NDLS", date: "2026-12-18" },
+      { trainNo: "12011", from: "NDLS", to: "CDG", date: "2026-12-19" },
+    ],
+    travelMinutes: 40,
+  },
+  "rajdhani-corridor-fog": {
+    legs: [
+      { trainNo: "12301", from: "HWH", to: "NDLS", date: "2026-12-18" },
+      { trainNo: "12925", from: "NDLS", to: "CDG", date: "2026-12-19" },
+    ],
+    travelMinutes: 45,
+  },
+  "shiv-ganga-amber": {
+    legs: [{ trainNo: "12559", from: "BNRS", to: "NDLS", date: "2026-12-18" }],
+    travelMinutes: 35,
+  },
+};
 
 function todayFallback(): string {
   return DEFAULT_DATE;
@@ -109,29 +137,6 @@ function BellIcon() {
   );
 }
 
-function MiniBrandMark() {
-  return (
-    <svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true">
-      <circle cx="16" cy="16" r="15" fill="#16181c" stroke="rgba(255,255,255,0.12)" strokeWidth="1" />
-      <circle cx="16" cy="16" r="10.8" fill="none" stroke="#d62839" strokeWidth="2.4" strokeLinecap="round" strokeDasharray="48 22" />
-      <path d="M9.5 18.8c2.2-2.5 5.1-3.8 8.7-3.8 1.7 0 3.2.3 4.3.8" fill="none" stroke="#f5f2eb" strokeWidth="2.2" strokeLinecap="round" />
-      <path d="M11 22.3c2.2-1.3 4.8-2 7.7-2 1.3 0 2.5.1 3.5.4" fill="none" stroke="#d62839" strokeWidth="1.9" strokeLinecap="round" />
-    </svg>
-  );
-}
-
-function WaveformIcon() {
-  return (
-    <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">
-      <path d="M4 10v4" />
-      <path d="M8 6.5v11" />
-      <path d="M12 3.5v17" />
-      <path d="M16 7.5v9" />
-      <path d="M20 10.5v3" />
-    </svg>
-  );
-}
-
 function HeadphonesIcon() {
   return (
     <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -191,7 +196,7 @@ export function KohraApp() {
   const [leg2Train, setLeg2Train] = useState("12011");
   const [leg2From, setLeg2From] = useState("NDLS");
   const [leg2To, setLeg2To] = useState("CDG");
-  const [leg2Date] = useState("2026-12-19");
+  const [leg2Date, setLeg2Date] = useState(() => nextIsoDate(DEFAULT_DATE));
 
   const [pickupMinutes, setPickupMinutes] = useState("40");
   const [alertEmail, setAlertEmail] = useState("");
@@ -232,6 +237,14 @@ export function KohraApp() {
   }, []);
 
   const audioSrc = briefing.audio?.[lang] ?? "";
+
+  useEffect(() => {
+    if (audioRef.current) {
+      audioRef.current.pause();
+      audioRef.current.currentTime = 0;
+      if (audioSrc) audioRef.current.load();
+    }
+  }, [audioSrc]);
 
   const train1 = useMemo(
     () => catalog.trains.find((t) => t.trainNo === leg1Train),
@@ -285,6 +298,9 @@ export function KohraApp() {
 
     setErrorMsg("");
     setWatchStatus({ kind: "idle", text: "" });
+    setIsPlaying(false);
+    setAudioTime(0);
+    setAudioDuration(0);
     setIsRunning(true);
 
     try {
@@ -314,16 +330,12 @@ export function KohraApp() {
     setActiveScenarioId(scenarioId);
     setMode("scenario");
     setDashTab("dashboard");
-    const leg: LegInput =
-      scenarioId === "rajdhani-corridor-fog"
-        ? { trainNo: "12301", from: "HWH", to: "NDLS", date: "2026-12-18" }
-        : scenarioId === "shiv-ganga-amber"
-          ? { trainNo: "12559", from: "BNRS", to: "NDLS", date: "2026-12-18" }
-          : { trainNo: "12417", from: "PRYJ", to: "NDLS", date: "2026-12-18" };
+    const preset = SCENARIO_PRESETS[scenarioId] ?? SCENARIO_PRESETS["kanpur-fog-night"];
     void runRequest({
       mode: "scenario",
       scenarioId,
-      legs: [leg],
+      legs: preset.legs,
+      pickup: { travelMinutes: preset.travelMinutes },
     });
   }
 
@@ -453,8 +465,9 @@ export function KohraApp() {
     const el = audioRef.current;
     if (!el || !audioSrc) return;
     if (el.paused) {
-      void el.play();
-      setIsPlaying(true);
+      el.play()
+        .then(() => setIsPlaying(true))
+        .catch(() => setIsPlaying(false));
     } else {
       el.pause();
       setIsPlaying(false);
@@ -483,6 +496,8 @@ export function KohraApp() {
         <img
           className="hero__bg kc-hero__bg"
           src="/images/hero-locomotive.jpg"
+          srcSet="/images/hero-locomotive-640.jpg 640w, /images/hero-locomotive.jpg 1344w"
+          sizes="(max-width: 639px) 100vw, 1440px"
           alt="Indian Railways electric locomotive emerging from winter corridor fog"
           width={1344}
           height={756}
@@ -493,13 +508,13 @@ export function KohraApp() {
             <div className="hero__text kc-hero__text">
               <h1 id="hero-h" className="kc-hero__h1" suppressHydrationWarning>
                 <span className="kc-hero__brand">
-                  Kohra<span className="kc-brand-red">Call</span>
+                  Kohra<span className="kc-brand-red">Call</span> fog delay copilot for overnight
+                  trains
                 </span>
               </h1>
-              <p className="kc-hero__sub">Stay ahead in winter train fog.</p>
               <p className="hero__lead kc-hero__lead">
-                Check winter fog delays, connection risk, and pickup times across 16 Indian rail
-                stations.
+                Live visibility checks, connection risk, and station pickup timing across 16 Indian
+                rail stations with English and Hindi audio briefings.
               </p>
               <div className="btn-row kc-hero__btns">
                 <a
@@ -554,24 +569,6 @@ export function KohraApp() {
             </div>
           </div>
         </div>
-
-        <svg
-          className="kc-hero__wave"
-          viewBox="0 0 1440 72"
-          preserveAspectRatio="none"
-          aria-hidden="true"
-        >
-          <path
-            d="M0,18 C360,68 780,6 1160,44 C1280,56 1370,48 1440,26 L1440,72 L0,72 Z"
-            fill="var(--p-inv-bg)"
-          />
-          <path
-            d="M0,16 C360,66 780,4 1160,42 C1280,54 1370,46 1440,24"
-            fill="none"
-            stroke="var(--kc-crimson)"
-            strokeWidth="2.5"
-          />
-        </svg>
       </section>
 
       {/* SECTION 2: Obsidian Live Train Dashboard + 3D Fog Corridor */}
@@ -590,13 +587,8 @@ export function KohraApp() {
           </div>
 
           <div className="kc-dash" role="region" aria-label="Live train fog dashboard">
-            {/* Left rail */}
+            {/* Compact single-row rail: tabs + live status + fog alert */}
             <aside className="kc-dash__rail">
-              <div className="kc-dash__brand">
-                <MiniBrandMark />
-                <span>KohraCall</span>
-              </div>
-
               <div className="kc-dash__nav" role="tablist" aria-label="Dashboard views">
                 <button
                   type="button"
@@ -633,36 +625,20 @@ export function KohraApp() {
                 </button>
               </div>
 
-              <div className="kc-dash__live-foot">
-                <span className={`kc-live-dot${isRunning ? " is-pulse" : ""}`} />
-                <div>
-                  <strong>{isRunning ? "Checking" : "Live"}</strong>
-                  <span>{fogLabel}</span>
+              <div className="kc-dash__rail-right">
+                <span className="kc-pill-live">
+                  <span className={`kc-live-dot${isRunning ? " is-pulse" : ""}`} />
+                  {isRunning ? "Checking" : "Live"}
+                </span>
+                <div className={`kc-fog-alert kc-fog-alert--${tone}`}>
+                  <span className="kc-fog-alert__val">Fog: {worstStop.meters} m</span>
+                  <span className="kc-mono kc-fog-alert__code">{worstStop.code}</span>
                 </div>
               </div>
             </aside>
 
             {/* Main workspace */}
             <div className="kc-dash__main">
-              <div className="kc-dash__topbar">
-                <div className="kc-dash__network">
-                  <span className="kc-pill-live">
-                    <span className="kc-live-dot" />
-                    Live
-                  </span>
-                  <span className="kc-dash__network-name">Indian Railways Network</span>
-                </div>
-
-                <div className={`kc-fog-alert kc-fog-alert--${tone}`}>
-                  <FogIcon />
-                  <div>
-                    <span className="kc-fog-alert__label">Fog alert</span>
-                    <span className="kc-fog-alert__val">Visibility: {worstStop.meters} m</span>
-                  </div>
-                  <span className="kc-mono kc-fog-alert__code">{worstStop.code}</span>
-                </div>
-              </div>
-
               {errorMsg ? (
                 <p className="kc-error-banner" role="alert">
                   {errorMsg}
@@ -842,7 +818,13 @@ export function KohraApp() {
                           id="leg1-date"
                           type="date"
                           value={leg1Date}
-                          onChange={(e) => setLeg1Date(e.target.value)}
+                          onChange={(e) => {
+                            const val = e.target.value;
+                            setLeg1Date(val);
+                            if (/^\d{4}-\d{2}-\d{2}$/.test(val)) {
+                              setLeg2Date(nextIsoDate(val));
+                            }
+                          }}
                         />
                         {formErrors.leg1Date ? (
                           <p className="field__error">{formErrors.leg1Date}</p>
@@ -966,6 +948,18 @@ export function KohraApp() {
                             ))}
                           </select>
                         </div>
+                        <div className="kc-field">
+                          <label htmlFor="leg2-date">Leg 2 date</label>
+                          <input
+                            id="leg2-date"
+                            type="date"
+                            value={leg2Date}
+                            onChange={(e) => setLeg2Date(e.target.value)}
+                          />
+                          {formErrors.leg2Date ? (
+                            <p className="field__error">{formErrors.leg2Date}</p>
+                          ) : null}
+                        </div>
                       </div>
                     ) : null}
 
@@ -1025,13 +1019,21 @@ export function KohraApp() {
         <div className="wrap kc-briefing-wrap">
           {audioSrc ? (
             <audio
+              key={audioSrc}
               ref={audioRef}
               src={audioSrc}
+              onPlay={() => setIsPlaying(true)}
+              onPause={() => setIsPlaying(false)}
               onTimeUpdate={(e) => setAudioTime(e.currentTarget.currentTime)}
               onLoadedMetadata={(e) => setAudioDuration(e.currentTarget.duration)}
               onEnded={() => setIsPlaying(false)}
             />
           ) : null}
+
+          <div className="kc-briefing-head">
+            <h2 id="briefing-h">Bilingual voice briefing</h2>
+            <span className="kc-briefing-head__meta">Amazon Polly Kajal · EN / HI</span>
+          </div>
 
           {/* Top warm sandstone Ask KohraCall banner */}
           <div className="kc-ask-card">
@@ -1039,6 +1041,8 @@ export function KohraApp() {
             <img
               className="kc-ask-card__bg"
               src="/images/ask-locomotive-light.jpg"
+              srcSet="/images/ask-locomotive-light-640.jpg 640w, /images/ask-locomotive-light.jpg 1344w"
+              sizes="(max-width: 639px) 100vw, 1280px"
               alt=""
               width={1344}
               height={756}
@@ -1047,12 +1051,9 @@ export function KohraApp() {
             />
             <div className="kc-ask-card__top">
               <div className="kc-ask-card__brand">
-                <span className="kc-ask-wave" aria-hidden="true">
-                  <WaveformIcon />
-                </span>
                 <div>
-                  <h2 id="briefing-h">Ask KohraCall</h2>
-                  <p>Instant answers in your language.</p>
+                  <strong className="kc-ask-title">Ask KohraCall</strong>
+                  <p>Instant delay answers in English and Hindi.</p>
                 </div>
               </div>
 
@@ -1136,7 +1137,7 @@ export function KohraApp() {
 
             <button
               type="button"
-              className="kc-ask-status-pill"
+              className="btn btn--secondary kc-ask-status-pill"
               onClick={togglePlay}
               disabled={!audioSrc}
               title={audioSrc ? "Play or pause Polly Kajal audio" : "Connect AWS API for live MP3 audio"}
@@ -1191,6 +1192,8 @@ export function KohraApp() {
               <img
                 className="kc-insights-card__bg"
                 src="/images/insights-backdrop.jpg"
+                srcSet="/images/insights-backdrop-640.jpg 640w, /images/insights-backdrop.jpg 1344w"
+                sizes="(max-width: 639px) 100vw, 640px"
                 alt=""
                 width={1344}
                 height={756}
@@ -1199,7 +1202,7 @@ export function KohraApp() {
               />
               <div className="kc-insights-card__inner">
                 <div className="kc-insights-card__head">
-                  <h3>AI-Powered Insights</h3>
+                  <h3>Agent reasoning trace</h3>
                   <span className="kc-mono kc-insights-meta">
                     {briefing.status === "running"
                       ? `Running · ${briefing.steps.length} steps`
@@ -1259,7 +1262,7 @@ export function KohraApp() {
 
                   <button
                     type="button"
-                    className="kc-listen-toggle"
+                    className="btn btn--secondary kc-listen-toggle"
                     onClick={() => handleSwitchLang(lang === "en" ? "hi" : "en")}
                   >
                     <HeadphonesIcon />
