@@ -60,7 +60,7 @@
   - **Implemented extras for later phases:** `get_briefing_meta`, `update_watch_verdict`, `verdict_level`, expired-item filtering in `list_watches`, `fog.stations_for_legs`, `fog.corridor_visibility`, `fog.visibility_for_legs`, `fog.visibility_for_request` (per-station scheduled passage hour; ±3h nearest-hour guard before clear-air fallback).
   - **Verified:** `backend` `uv run pytest -q` → `32 passed`; `uv run ruff check .` clean.
 
-- [ ] **Phase 3 — Strands Agent (Bedrock Nova Pro) + Polly `Kajal` Bilingual Voice**
+- [x] **Phase 3 — Strands Agent (Bedrock Nova Pro) + Polly `Kajal` Bilingual Voice**
   - **`backend/kohracall/agent.py`:**
     - Build a Strands `Agent(model=BedrockModel(model_id=os.environ.get("MODEL_ID", "us.amazon.nova-pro-v1:0"), temperature=0.2), tools=[...])`.
     - Expose 5 `@tool` functions wrapping `catalog.py`, `fog.py`, and `cascade.py`: `get_schedule`, `get_corridor_fog`, `get_upstream_reports`, `compute_cascade`, `assess_connection`. Each tool logs its execution duration (`ms`) via `store.append_step(...)`.
@@ -72,6 +72,8 @@
     - Upload MP3 bytes to `s3://$AUDIO_BUCKET/audio/<briefing_id>/en.mp3` and `hi.mp3`.
     - Helper `presign_audio_urls(audio_keys)` returning 1-hour presigned `get_object` URLs (`{"en": url, "hi": url}`).
   - **Tests:** `backend/tests/test_agent_and_voice.py` (verify tool step logging, Bedrock failure fallback, and Polly/S3 calls).
+  - **Implemented extras:** 45 s agent timeout guard (`AGENT_TIMEOUT_SECONDS`); LLM scripts are only kept if they quote the exact deterministic predicted arrival, pickup departure, and delay minutes (English) plus Devanagari (Hindi), otherwise the deterministic template is used; simulated delay labels enforced in both fallback templates; tools expose scenario-simulated vs Open-Meteo sources.
+  - **Verified:** `backend` `uv run pytest -q` → `50 passed`; `uv run ruff check .` clean.
 
 - [ ] **Phase 4 — Lambda Handlers (`api.py`, `worker.py`, `corridor_check.py`)**
   - **`backend/handlers/api.py`:**
