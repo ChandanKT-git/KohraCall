@@ -154,11 +154,19 @@ def _time_in_text(text: str, hm: str) -> bool:
 
 
 def _mentions_required_numbers(
-    text: str, verdict: VerdictResult, request: BriefingRequest
+    text: str,
+    verdict: VerdictResult,
+    request: BriefingRequest,
+    *,
+    require_scheduled: bool = False,
 ) -> bool:
     """Require the exact predicted arrival, pickup departure, and delay minutes."""
     normalized = _normalize_digits(text)
     if not _time_in_text(normalized, _fmt_hm(verdict.predicted_arrival)):
+        return False
+    if require_scheduled and verdict.delay_minutes > 0 and not _time_in_text(
+        normalized, _fmt_hm(verdict.scheduled_arrival)
+    ):
         return False
     pred_leave_hm, _ = _pickup_leave_hm(verdict, request)
     if not _time_in_text(normalized, pred_leave_hm):
@@ -180,7 +188,10 @@ def _clean_script(
         return fallback
     if require_devanagari and not DEVANAGARI_RE.search(text):
         return fallback
-    if not _mentions_required_numbers(text, verdict, request):
+    # Hindi briefings must also quote the scheduled arrival when a delay shifts it.
+    if not _mentions_required_numbers(
+        text, verdict, request, require_scheduled=require_devanagari
+    ):
         return fallback
     return _limit_words(text, MAX_SCRIPT_WORDS)
 

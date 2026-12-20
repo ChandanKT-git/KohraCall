@@ -139,7 +139,7 @@
   - [x] Demo QA fixes before recording:
     - Nav and footer **Try live fog scenario** buttons now share `web/components/ScenarioCta.tsx`, dispatching `kohracall:run-scenario`; `KohraApp` listens, resets to the live Dashboard scenario, and scrolls to `#board` (locally verified: click → `Checking` → `Dashboard` / `12417`).
     - `extractCorridorVisibility` only falls back to labelled scenario fixtures when a scenario id is present; custom Open-Meteo trips return parsed station readings or an empty state. `CorridorFog3D` no longer invents `PRYJ 140m / CNB 40m` points, and the clear-corridor fog step now lists every station reading so the 3D corridor renders real Open-Meteo values.
-    - GREEN Hindi always uses deterministic `_fallback_script_hi`, avoiding awkward Nova Pro "on time" wording while keeping exact numbers.
+    - GREEN Hindi always uses deterministic `_fallback_script_hi`, avoiding awkward Nova Pro "on time" wording while keeping exact numbers; delayed Hindi must also quote the scheduled arrival time or it falls back to the clean template.
     - Fixed `cascade.predict_arrival` worst-visibility tracking so clear corridors report the real live minimum (e.g. `ETW 3540m`) instead of the `2000m` fallback; added regression assertion.
     - Header verified at `420/390/360/320px`: full wordmark, CTA pill, and menu toggle fit with no horizontal overflow.
     - Verified: backend `105 passed` + ruff clean; web `npm run lint`, `next build`, `node lib/api.test.mjs` (`3/3`); infra `npm run build`, `npm test` (`2/2`).
