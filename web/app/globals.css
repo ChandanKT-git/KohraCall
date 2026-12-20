@@ -897,10 +897,21 @@
 
 footer#contact .close__word {
   margin: 16px 0 0;
-  font-size: clamp(54px, 11vw, 168px);
+  font-size: clamp(48px, 8.5vw, 124px);
+  letter-spacing: -0.04em;
   line-height: 0.94;
   padding-top: 0;
   overflow: hidden;
+}
+
+footer#contact.closing .closing__links .footer__lede {
+  font-family: var(--font-text);
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 1.6;
+  letter-spacing: 0;
+  color: #a1a4ad;
+  max-width: 34ch;
 }
 
 footer#contact.closing {
@@ -1284,11 +1295,22 @@ html[data-buttons="pill"] body :is(a, button).btn.btn--secondary:hover {
 .kc-hero__brand {
   display: block;
   font-family: var(--font-display);
-  font-size: clamp(36px, 4.1vw, 56px);
+  font-size: clamp(48px, 5vw, 72px);
   font-weight: 800;
-  line-height: 1.04;
-  letter-spacing: -0.035em;
+  line-height: 0.98;
+  letter-spacing: -0.04em;
   color: #ffffff;
+}
+
+.kc-hero__tagline {
+  display: block;
+  margin-top: 12px;
+  font-family: var(--font-text);
+  font-size: clamp(20px, 1.85vw, 26px);
+  font-weight: 400;
+  line-height: 1.28;
+  letter-spacing: -0.01em;
+  color: #e2dfd6;
 }
 
 .kc-brand-red {
@@ -1413,8 +1435,12 @@ html[data-buttons="pill"] body :is(a, button).btn.btn--secondary:hover {
   }
 
   .kc-hero__brand {
-    font-size: 32px;
-    line-height: 1.08;
+    font-size: 38px;
+    line-height: 1.04;
+  }
+
+  .kc-hero__tagline {
+    font-size: 18px;
   }
 
   #top section.hero.hero--photo.kc-hero .kc-hero__lead {
@@ -2717,11 +2743,19 @@ footer.closing .kc-logo-mark {
 
 .kc-script-lead {
   margin: 0;
-  font-size: 15px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(15, 17, 20, 0.08);
+  font-size: 15.5px;
   font-weight: 600;
   line-height: 1.55;
   letter-spacing: -0.005em;
   color: #111317;
+}
+
+.kc-script-emph {
+  font-weight: 600;
+  color: #111317;
+  font-variant-numeric: tabular-nums;
 }
 
 .kc-script-lines {
@@ -3456,23 +3490,23 @@ footer.closing .kc-logo-mark {
 }
 
 .kc-traveller-head {
-  max-width: 680px;
+  max-width: 760px;
 }
 
 #guide.kc-traveller-section .kc-traveller-h2 {
   margin: 0;
-  max-width: 12ch;
+  max-width: 22ch;
   font-family: var(--font-display);
-  font-size: clamp(44px, 5vw, 72px);
+  font-size: clamp(34px, 3.6vw, 52px);
   font-weight: 700;
-  line-height: 1.02;
-  letter-spacing: -0.035em;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
   color: #ffffff;
 }
 
 .kc-traveller-sub {
   margin: 18px 0 0;
-  max-width: 44ch;
+  max-width: 52ch;
   font-size: 17px;
   line-height: 1.5;
   color: #c8c6be;
@@ -3481,15 +3515,15 @@ footer.closing .kc-logo-mark {
 .kc-traveller-cards {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 18px;
-  max-width: 900px;
+  gap: 24px;
+  max-width: none;
 }
 
 .kc-traveller-card {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 22px 22px;
+  gap: 12px;
+  padding: 28px 26px;
   border-radius: 16px;
   background: rgba(15, 17, 22, 0.78);
   border: 1px solid rgba(255, 255, 255, 0.12);
@@ -3515,9 +3549,9 @@ footer.closing .kc-logo-mark {
 
 .kc-traveller-card p {
   margin: 0;
-  font-size: 14px;
-  line-height: 1.5;
-  color: #c4c2ba;
+  font-size: 14.5px;
+  line-height: 1.6;
+  color: #c8c6be;
 }
 
 @media (max-width: 1023px) {

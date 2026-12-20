@@ -31,6 +31,22 @@ function formatBriefingLines(text: string | undefined): string[] {
     .filter(Boolean);
 }
 
+const SCRIPT_EMPH_RE =
+  /(\b\d{2}:\d{2}\b|-?\d+\s*(?:minutes?|mins?|min|metres?|meters?|m|मिनट|मीटर)|\b(?:HIGH|MEDIUM|LOW|RED|AMBER|GREEN)\b|रेड अलर्ट|अधिक)/gi;
+
+function renderEmphasizedText(line: string) {
+  const parts = line.split(SCRIPT_EMPH_RE);
+  return parts.map((part, idx) =>
+    idx % 2 === 1 ? (
+      <strong key={idx} className="kc-script-emph">
+        {part}
+      </strong>
+    ) : (
+      part
+    ),
+  );
+}
+
 const DEFAULT_DATE = "2026-12-20";
 
 function nextIsoDate(isoDate: string): string {
@@ -517,9 +533,9 @@ export function KohraApp() {
             <div className="hero__text kc-hero__text">
               <h1 id="hero-h" className="kc-hero__h1" suppressHydrationWarning>
                 <span className="kc-hero__brand">
-                  Kohra<span className="kc-brand-red">Call</span> fog delay copilot for overnight
-                  trains
+                  Kohra<span className="kc-brand-red">Call</span>
                 </span>
+                <span className="kc-hero__tagline">Fog delay copilot for overnight trains</span>
               </h1>
               <p className="hero__lead kc-hero__lead">
                 Live visibility checks, connection risk, and station pickup timing across 16 Indian
@@ -1226,11 +1242,11 @@ export function KohraApp() {
                   }
                   return (
                     <>
-                      <p className="kc-script-lead">{lines[0]}</p>
+                      <p className="kc-script-lead">{renderEmphasizedText(lines[0])}</p>
                       {lines.length > 1 ? (
                         <ul className="kc-script-lines">
                           {lines.slice(1).map((line, i) => (
-                            <li key={i}>{line}</li>
+                            <li key={i}>{renderEmphasizedText(line)}</li>
                           ))}
                         </ul>
                       ) : null}

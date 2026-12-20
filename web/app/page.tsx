@@ -278,7 +278,7 @@ export default function Home() {
             <div className="section-head--split">
               <div>
                 <h2 id="close-h">Check tonight&apos;s fog corridor</h2>
-                <p className="t-lead">No login gate. Live Open-Meteo checks and bilingual audio.</p>
+                <p className="t-lead">Live Open-Meteo visibility and bilingual voice briefings.</p>
               </div>
               <a className="btn btn--primary" href="#board">
                 Try live fog scenario
@@ -296,7 +296,7 @@ export default function Home() {
                   <span>KohraCall</span>
                 </a>
                 <p className="footer__lede">
-                  Winter fog delay copilot for overnight Indian rail journeys and station pickups.
+                  Winter fog alerts for overnight Indian trains.
                 </p>
               </div>
               <div className="span-2 footer__col">
