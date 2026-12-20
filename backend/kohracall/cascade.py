@@ -165,7 +165,7 @@ def predict_arrival(
     raw_recovery = 0.0
     segments: list[SegmentBreakdown] = []
 
-    worst_vis = DEFAULT_CLEAR_VISIBILITY_M
+    worst_vis = float("inf")
     worst_vis_station = train.stops[start_idx].code
 
     for i in range(start_idx, to_idx):

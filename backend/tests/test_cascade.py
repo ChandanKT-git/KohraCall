@@ -46,6 +46,8 @@ def test_clear_corridor_produces_green():
     out = evaluate_trip(req, fog_by_station=clear_fog, reports=[])
     assert out.verdict.level == "GREEN"
     assert out.verdict.delay_minutes == 0
+    # Clear-corridor readings above the 2000 m fallback must still report the real minimum.
+    assert out.primary.worst_visibility_m == 2500.0
     assert out.verdict.scheduled_arrival == "2026-12-19T05:55:00+05:30"
     assert out.verdict.predicted_arrival == "2026-12-19T05:55:00+05:30"
     assert out.verdict.connection is not None
