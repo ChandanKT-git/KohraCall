@@ -94,8 +94,8 @@ class BriefingNarrative(BaseModel):
         description=(
             "Natural, grammatically accurate spoken Hindi briefing in Devanagari script "
             "(standard spelling like ट्रेन, नई दिल्ली, समय पर, मिनट, बजे, घर से निकलें — "
-            "no typos or repeated words), at most 70 words, quoting the same exact "
-            "24-hour HH:MM times and delay minutes."
+            "no typos or repeated words, and never start with 'अनुसूचित'), at most 70 words, "
+            "quoting the same exact 24-hour HH:MM times and delay minutes."
         )
     )
 
@@ -397,7 +397,11 @@ def _build_tools(state: _RunState) -> list[Any]:
                 detail += f"; clearer at {', '.join(clear_parts)}"
         elif ordered:
             worst_code, worst_m = min(ordered, key=lambda item: item[1])
-            detail = f"Corridor clear; lowest visibility {worst_code} {round(worst_m)}m"
+            visibility_list = ", ".join(f"{code} {round(m)}m" for code, m in ordered)
+            detail = (
+                f"Corridor clear; lowest visibility {worst_code} {round(worst_m)}m "
+                f"({visibility_list})"
+            )
         else:
             detail = "No corridor stations resolved"
         if state.scenario_id:
@@ -598,13 +602,18 @@ def _finish_with_narrative(state: _RunState, narrative: BriefingNarrative) -> di
     script_en = _clean_script(
         narrative.script_en, fallback_en, verdict, request
     )
-    script_hi = _clean_script(
-        narrative.script_hi,
-        fallback_hi,
-        verdict,
-        request,
-        require_devanagari=True,
-    )
+    # Nova Pro's short "on time" Hindi wording tends to be ungrammatical; the
+    # deterministic Hindi template is cleaner and keeps the exact numbers.
+    if verdict.level == "GREEN":
+        script_hi = fallback_hi
+    else:
+        script_hi = _clean_script(
+            narrative.script_hi,
+            fallback_hi,
+            verdict,
+            request,
+            require_devanagari=True,
+        )
     return {
         "verdict": verdict,
         "script": Script(en=script_en, hi=script_hi),

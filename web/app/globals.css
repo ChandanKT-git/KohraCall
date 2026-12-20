@@ -933,36 +933,6 @@ footer#contact .closing__cta.close--word {
   overflow: visible;
 }
 
-/* Keep header toggle inside 320px phone viewport while staying flush with .wrap at 390px */
-@media (max-width: 420px) {
-  header.nav .wrap.nav__bar {
-    gap: 8px;
-  }
-  header.nav .nav__logo {
-    font-size: 16px;
-    flex: 0 1 auto;
-    min-width: 0;
-  }
-  header.nav .nav__actions {
-    flex: 0 0 auto;
-    margin-left: auto;
-  }
-  header.nav .nav__actions .btn {
-    padding-inline: 10px;
-    font-size: 13px;
-    white-space: nowrap;
-  }
-  header.nav .nav__toggle {
-    flex: 0 0 44px;
-  }
-}
-@media (max-width: 350px) {
-  header.nav .wrap.nav__bar {
-    gap: 6px;
-    padding-inline: 10px;
-    width: 100%;
-  }
-}
 @media (max-width: 1023px) {
   #board .kc-board.app.ui.ui-panel {
     grid-template-columns: minmax(0, 1fr);
@@ -1461,6 +1431,63 @@ html[data-buttons="pill"] body :is(a, button).btn.btn--secondary:hover {
   header.nav.kc-nav .nav__actions .btn {
     padding-inline: 12px;
     font-size: 13px;
+  }
+}
+
+/* Phone header: keep the full KohraCall wordmark visible beside the CTA pill and menu toggle. */
+@media (max-width: 420px) {
+  header.nav.kc-nav .wrap.nav__bar {
+    gap: 6px;
+  }
+  header.nav.kc-nav .kc-nav__logo {
+    font-size: 16px;
+    gap: 6px;
+    flex: 0 0 auto;
+    min-width: 0;
+  }
+  header.nav.kc-nav .kc-nav__logo .kc-logo-mark {
+    width: 24px;
+    height: 24px;
+  }
+  header.nav.kc-nav .nav__actions {
+    flex: 0 0 auto;
+    margin-left: auto;
+    min-width: 0;
+  }
+  html[data-buttons="pill"] body header.nav.kc-nav .nav__actions .btn--primary,
+  header.nav.kc-nav .nav__actions .btn {
+    padding-inline: 10px;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+  header.nav.kc-nav .nav__toggle {
+    flex: 0 0 44px;
+    width: 44px;
+    height: 44px;
+  }
+}
+
+@media (max-width: 350px) {
+  header.nav.kc-nav .wrap.nav__bar {
+    gap: 4px;
+  }
+  header.nav.kc-nav .kc-nav__logo {
+    font-size: 14px;
+    gap: 4px;
+  }
+  header.nav.kc-nav .kc-nav__logo .kc-logo-mark {
+    width: 20px;
+    height: 20px;
+  }
+  html[data-buttons="pill"] body header.nav.kc-nav .nav__actions .btn--primary,
+  header.nav.kc-nav .nav__actions .btn {
+    padding-inline: 7px;
+    font-size: 11px;
+  }
+  header.nav.kc-nav .nav__toggle {
+    flex: 0 0 40px;
+    width: 40px;
+    height: 40px;
   }
 }
 
@@ -1976,6 +2003,20 @@ footer.closing .kc-logo-mark {
   overflow: hidden;
   background: #0b0d10;
   border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.kc-3d-empty {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  text-align: center;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 12px;
+  letter-spacing: 0.02em;
+  color: rgba(245, 242, 235, 0.72);
+  background: rgba(11, 13, 16, 0.88);
 }
 
 .kc-3d-canvas {

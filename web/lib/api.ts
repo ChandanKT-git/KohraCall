@@ -93,10 +93,12 @@ export function extractCorridorVisibility(
       return Array.from(found, ([code, meters]) => ({ code, meters }));
     }
   }
-  if (scenarioId && SCENARIO_VISIBILITY[scenarioId]) {
-    return SCENARIO_VISIBILITY[scenarioId];
+  // Only demo scenarios may fall back to their labelled simulated corridor.
+  // Custom Open-Meteo trips must never show invented fog readings.
+  if (scenarioId) {
+    return SCENARIO_VISIBILITY[scenarioId] ?? SCENARIO_VISIBILITY["kanpur-fog-night"];
   }
-  return SCENARIO_VISIBILITY["kanpur-fog-night"];
+  return [];
 }
 
 function buildMockFinal(id: string, req: BriefingRequest): BriefingResult {

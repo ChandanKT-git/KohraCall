@@ -21,6 +21,7 @@ import {
   watchBriefing,
 } from "@/lib/api";
 import { CorridorFog3D } from "@/components/CorridorFog3D";
+import { RUN_SCENARIO_EVENT } from "@/components/ScenarioCta";
 
 function formatBriefingLines(text: string | undefined): string[] {
   const trimmed = (text ?? "").trim();
@@ -243,6 +244,7 @@ export function KohraApp() {
   const [audioDuration, setAudioDuration] = useState(0);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const pollAbortRef = useRef<AbortController | null>(null);
+  const runScenarioRef = useRef<(scenarioId: string) => void>(() => {});
 
   useEffect(() => {
     let alive = true;
@@ -259,6 +261,18 @@ export function KohraApp() {
       alive = false;
       pollAbortRef.current?.abort();
     };
+  }, []);
+
+  // Nav/footer "Try live fog scenario" buttons run the same live scenario as the hero CTA.
+  useEffect(() => {
+    function onRunScenario(event: Event) {
+      const scenarioId =
+        (event as CustomEvent<{ scenarioId?: string }>).detail?.scenarioId ??
+        "kanpur-fog-night";
+      runScenarioRef.current(scenarioId);
+    }
+    window.addEventListener(RUN_SCENARIO_EVENT, onRunScenario);
+    return () => window.removeEventListener(RUN_SCENARIO_EVENT, onRunScenario);
   }, []);
 
   const audioSrc = briefing.audio?.[lang] ?? "";
@@ -300,7 +314,7 @@ export function KohraApp() {
   const worstStop =
     visibilityPoints.length > 0
       ? visibilityPoints.reduce((min, p) => (p.meters < min.meters ? p : min), visibilityPoints[0])
-      : { code: "CNB", meters: 40 };
+      : null;
 
   const activeRoute =
     mode === "scenario" && activeScenarioId === "rajdhani-corridor-fog"
@@ -363,6 +377,10 @@ export function KohraApp() {
       pickup: { travelMinutes: preset.travelMinutes },
     });
   }
+
+  useEffect(() => {
+    runScenarioRef.current = handleRunScenario;
+  });
 
   function handleTrain1Change(no: string) {
     setLeg1Train(no);
@@ -656,8 +674,12 @@ export function KohraApp() {
                   {isRunning ? "Checking" : "Live"}
                 </span>
                 <div className={`kc-fog-alert kc-fog-alert--${tone}`}>
-                  <span className="kc-fog-alert__val">Fog: {worstStop.meters} m</span>
-                  <span className="kc-mono kc-fog-alert__code">{worstStop.code}</span>
+                  <span className="kc-fog-alert__val">
+                    Fog: {worstStop ? `${worstStop.meters} m` : "—"}
+                  </span>
+                  <span className="kc-mono kc-fog-alert__code">
+                    {worstStop?.code ?? "N/A"}
+                  </span>
                 </div>
               </div>
             </aside>
@@ -710,8 +732,10 @@ export function KohraApp() {
                             <span>Scheduled</span>
                           </div>
                           <div className="kc-center">
-                            <strong className="kc-mono">{worstStop.code}</strong>
-                            <span>{worstStop.meters} m fog</span>
+                            <strong className="kc-mono">{worstStop?.code ?? "—"}</strong>
+                            <span>
+                              {worstStop ? `${worstStop.meters} m fog` : "Visibility pending"}
+                            </span>
                           </div>
                           <div className="kc-right">
                             <strong className="kc-mono">{activeRoute.to}</strong>
@@ -1316,8 +1340,10 @@ export function KohraApp() {
                         : "Calculating corridor impact"}
                     </strong>
                     <span>
-                      {schedTime} → {predTime} at {activeRoute.to} · {worstStop.code}{" "}
-                      {worstStop.meters} m fog
+                      {schedTime} → {predTime} at {activeRoute.to}
+                      {worstStop
+                        ? ` · ${worstStop.code} ${worstStop.meters} m fog`
+                        : " · Visibility pending"}
                     </span>
                   </div>
                 </div>

@@ -1,5 +1,6 @@
 import { KohraApp } from "@/components/KohraApp";
 import { CorridorMap3D } from "@/components/CorridorMap3D";
+import { ScenarioCta } from "@/components/ScenarioCta";
 
 function RedCheckIcon() {
   return (
@@ -115,9 +116,9 @@ export default function Home() {
             </div>
           </nav>
           <div className="nav__actions">
-            <a className="btn btn--primary" href="#board">
+            <ScenarioCta className="btn btn--primary">
               Try live fog scenario
-            </a>
+            </ScenarioCta>
           </div>
           <button className="nav__toggle" type="button" aria-expanded="false" aria-label="Menu">
             <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
@@ -280,9 +281,9 @@ export default function Home() {
                 <h2 id="close-h">Check tonight&apos;s fog corridor</h2>
                 <p className="t-lead">Live Open-Meteo visibility and bilingual voice briefings.</p>
               </div>
-              <a className="btn btn--primary" href="#board">
+              <ScenarioCta className="btn btn--primary">
                 Try live fog scenario
-              </a>
+              </ScenarioCta>
             </div>
             <p className="close__word" aria-hidden="true">
               KohraCall

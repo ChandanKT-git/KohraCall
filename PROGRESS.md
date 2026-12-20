@@ -134,8 +134,14 @@
     - Custom live Open-Meteo trip (`12451` `CNB -> NDLS`, `d7cc849ab9ba`): `DONE · 8 steps · 10116 ms`, `Open-Meteo live` (`ETW 3540 m`, `Clear`), `GREEN`, `On time` (`05:55 -> 05:55`), EN + HI MP3s loaded. (Note: Nova Pro still produced awkward Hindi phrasing on the short `GREEN` run — optional follow-up to prefer the deterministic Hindi template.)
     - **Alerts** tab inline email validation confirmed (`"Write an email address with an @."`, no request fired).
 
-- [ ] **Phase 9 — Freeze, Demo Video & Final Submission (by Dec 20, 22:00 IST)**
+- [ ] **Phase 9 - Freeze, Demo Video & Final Submission (by Dec 20, 22:00 IST)**
   - Feature freeze by **Dec 20, 18:00 IST**.
+  - [x] Demo QA fixes before recording:
+    - Nav and footer **Try live fog scenario** buttons now share `web/components/ScenarioCta.tsx`, dispatching `kohracall:run-scenario`; `KohraApp` listens, resets to the live Dashboard scenario, and scrolls to `#board` (locally verified: click → `Checking` → `Dashboard` / `12417`).
+    - `extractCorridorVisibility` only falls back to labelled scenario fixtures when a scenario id is present; custom Open-Meteo trips return parsed station readings or an empty state. `CorridorFog3D` no longer invents `PRYJ 140m / CNB 40m` points, and the clear-corridor fog step now lists every station reading so the 3D corridor renders real Open-Meteo values.
+    - GREEN Hindi always uses deterministic `_fallback_script_hi`, avoiding awkward Nova Pro "on time" wording while keeping exact numbers.
+    - Header verified at `420/390/360/320px`: full wordmark, CTA pill, and menu toggle fit with no horizontal overflow.
+    - Verified: backend `105 passed` + ruff clean; web `npm run lint`, `next build`, `node lib/api.test.mjs` (`3/3`); infra `npm run build`, `npm test` (`2/2`).
   - [ ] Record 90-second demo video + screenshots (Amplify UI + CloudWatch/DynamoDB trace proof for judges).
   - [x] Finalized `README.md` (live Amplify URL, API URL, architecture diagram, deterministic-math rule, verification results, data honesty note, and complete **AI tools disclosure**).
   - [x] Audited `git log --format="%h %ad %an: %s" --date=iso` — all 12 commits fall within `2026-12-18 01:37 IST` – `2026-12-20 03:29 IST` (strictly inside Dec 17 08:00 IST – Dec 20 23:59 IST) and include both teammates (**Chandan K T** and **Arkesh N Raj**).

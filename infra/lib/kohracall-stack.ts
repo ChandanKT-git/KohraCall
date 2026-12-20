@@ -10,9 +10,19 @@ import * as apigw from 'aws-cdk-lib/aws-apigatewayv2';
 import { HttpLambdaIntegration } from 'aws-cdk-lib/aws-apigatewayv2-integrations';
 import { Schedule, ScheduleExpression } from 'aws-cdk-lib/aws-scheduler';
 import { LambdaInvoke } from 'aws-cdk-lib/aws-scheduler-targets';
-import { PythonFunction } from '@aws-cdk/aws-lambda-python-alpha';
+import { pythonLocalBundling } from './python-bundle';
 
 const BACKEND_DIR = path.join(__dirname, '..', '..', 'backend');
+const LAMBDA_BUNDLE_COMMAND = [
+  'bash',
+  '-c',
+  [
+    'cp -r /asset-input/handlers /asset-input/kohracall /asset-output/',
+    'cd /asset-input',
+    'uv export --frozen --no-dev --no-emit-project --no-hashes -o /tmp/requirements.txt',
+    'uv pip install -r /tmp/requirements.txt --target /asset-output --python-version 3.12 --python-platform x86_64-unknown-linux-gnu --no-compile',
+  ].join(' && '),
+];
 
 export class KohraCallStack extends cdk.Stack {
   constructor(scope: Construct, id: string, props?: cdk.StackProps) {
@@ -59,22 +69,28 @@ export class KohraCallStack extends cdk.Stack {
       MODEL_ID: modelId,
     };
 
-    const pyFn = (id: string, index: string, memorySize: number, timeoutSec: number) =>
-      new PythonFunction(this, id, {
-        entry: BACKEND_DIR,
-        index,
-        handler: 'handler',
+    const lambdaCode = lambda.Code.fromAsset(BACKEND_DIR, {
+      bundling: {
+        image: cdk.DockerImage.fromRegistry('ghcr.io/astral-sh/uv:python3.12-bookworm-slim'),
+        command: LAMBDA_BUNDLE_COMMAND,
+        local: pythonLocalBundling(BACKEND_DIR),
+      },
+    });
+
+    const pyFn = (id: string, modulePath: string, memorySize: number, timeoutSec: number) =>
+      new lambda.Function(this, id, {
+        code: lambdaCode,
+        handler: `${modulePath}.handler`,
         runtime: lambda.Runtime.PYTHON_3_12,
         architecture: lambda.Architecture.X86_64,
         memorySize,
         timeout: cdk.Duration.seconds(timeoutSec),
         environment: env,
-        bundling: { assetExcludes: ['.venv', 'tests', '.pytest_cache', '.ruff_cache'] },
       });
 
-    const worker = pyFn('WorkerFn', 'handlers/worker.py', 1024, 90);
-    const api = pyFn('ApiFn', 'handlers/api.py', 512, 10);
-    const corridorCheck = pyFn('CorridorCheckFn', 'handlers/corridor_check.py', 512, 60);
+    const worker = pyFn('WorkerFn', 'handlers.worker', 1024, 90);
+    const api = pyFn('ApiFn', 'handlers.api', 512, 10);
+    const corridorCheck = pyFn('CorridorCheckFn', 'handlers.corridor_check', 512, 60);
 
     api.addEnvironment('WORKER_FUNCTION_NAME', worker.functionName);
 

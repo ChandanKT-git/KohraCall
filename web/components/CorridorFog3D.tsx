@@ -141,12 +141,11 @@ export function CorridorFog3D({ points, trainLabel, tone }: CorridorFog3DProps) 
     if (!ctx) return;
 
     const palette = TONE_PALETTE[tone];
-    const safePoints = points.length >= 2 ? points : [
-      { code: "PRYJ", meters: 140 },
-      { code: "CNB", meters: 40 },
-      { code: "ETW", meters: 45 },
-      { code: "NDLS", meters: 420 },
-    ];
+    if (points.length === 0) {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      return;
+    }
+    const safePoints = points;
 
     const stationNodes: Vec3[] = safePoints.map((pt, idx) => {
       const u = safePoints.length === 1 ? 0.5 : idx / (safePoints.length - 1);
@@ -517,6 +516,11 @@ export function CorridorFog3D({ points, trainLabel, tone }: CorridorFog3DProps) 
             </svg>
           )}
         </button>
+        {points.length === 0 ? (
+          <div className="kc-3d-empty" role="status">
+            Waiting for live station visibility readings…
+          </div>
+        ) : null}
       </div>
       {worstPoint ? (
         <div className="kc-3d-meta-bar">

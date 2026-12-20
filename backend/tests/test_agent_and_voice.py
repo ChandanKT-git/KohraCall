@@ -494,6 +494,12 @@ def test_custom_trip_without_scenario_uses_open_meteo_source_and_live_fog(
         "05:55. Leave home around 05:20 for the 35 minute drive."
     )
     assert "simulated" not in outcome["script"].en.lower()
+    # GREEN Hindi always uses the deterministic template (clean grammar + exact numbers).
+    evaluation = cascade.evaluate_trip(request, fog_by_station={c: 1500.0 for c in codes})
+    assert outcome["script"].hi == agent._fallback_script_hi(evaluation, request)
+    assert "अनुसूचित" not in outcome["script"].hi
+    for code, meters in zip(codes, [1500.0] * len(codes)):
+        assert f"{code} {round(meters)}m" in captured_steps[1].detail
 
 
 # ---------------------------------------------------------------------------

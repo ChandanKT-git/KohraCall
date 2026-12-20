@@ -12,6 +12,17 @@ test('stack declares the KohraCall resources', () => {
   t.resourceCountIs('AWS::Scheduler::Schedule', 1);
   t.resourceCountIs('AWS::ApiGatewayV2::Route', 4);
   t.resourcePropertiesCountIs('AWS::Lambda::Function', { Runtime: 'python3.12' }, 3);
+  for (const handler of [
+    'handlers.api.handler',
+    'handlers.worker.handler',
+    'handlers.corridor_check.handler',
+  ]) {
+    t.hasResourceProperties('AWS::Lambda::Function', {
+      Handler: handler,
+      Runtime: 'python3.12',
+      Architectures: ['x86_64'],
+    });
+  }
   t.hasResourceProperties('AWS::Lambda::Function', {
     Environment: {
       Variables: Match.objectLike({
