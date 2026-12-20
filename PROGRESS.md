@@ -124,21 +124,28 @@
 
 ### Shared Convergence & Submission (Phases 8–9)
 
-- [ ] **Phase 8 — AWS Amplify Hosting & Production Hardening**
-  - Connect GitHub repo in AWS Amplify Console (uses root `amplify.yml`, `appRoot: web`, `baseDirectory: out`) with env vars `NEXT_PUBLIC_API_URL` and `NEXT_PUBLIC_USE_MOCK=0`.
-  - Lock down API Gateway CORS (`npx cdk deploy -c allowOrigins=https://<amplify-domain>,http://localhost:3000`).
-  - Test full public Amplify URL end-to-end (no login gate, 1-click scenario, custom clear GREEN trip, Hindi + English audio, SNS email watch).
+- [x] **Phase 8 — AWS Amplify Hosting & Production Hardening**
+  - Created Git-connected AWS Amplify Hosting app `KohraCall` (`d17gwotjhqtmo5`, branch `main` with auto-build enabled, `AMPLIFY_MONOREPO_APP_ROOT=web`, `NEXT_PUBLIC_API_URL=https://7v8n7o6jwf.execute-api.us-east-1.amazonaws.com`, `NEXT_PUBLIC_USE_MOCK=0`, Node 22).
+  - Build #1 (`BUILD`, `DEPLOY`, `VERIFY`) succeeded at **https://main.d17gwotjhqtmo5.amplifyapp.com**.
+  - Tightened `BriefingNarrative.script_hi` prompt guidance in `backend/kohracall/agent.py` and locked down API Gateway CORS via `npx cdk deploy -c "allowOrigins=https://main.d17gwotjhqtmo5.amplifyapp.com,http://localhost:3000"`.
+  - Verified live public Amplify URL end-to-end in browser:
+    - Initial load: no login wall, `0` console/CORS/network errors (`OPTIONS /trains` `204`, `GET /trains` `200`).
+    - **Try live fog scenario** (`c76d43e38d50`): `DONE · 8 steps · 9189 ms`, `RED`, `+135 min` (`07:00 -> 09:15`), `12011 · -115m · HIGH`, crisp EN + HI transcripts, EN MP3 played (`29.4s`, `readyState: 4`), HI MP3 loaded (`30.0s`, `readyState: 4`).
+    - Custom live Open-Meteo trip (`12451` `CNB -> NDLS`, `d7cc849ab9ba`): `DONE · 8 steps · 10116 ms`, `Open-Meteo live` (`ETW 3540 m`, `Clear`), `GREEN`, `On time` (`05:55 -> 05:55`), EN + HI MP3s loaded. (Note: Nova Pro still produced awkward Hindi phrasing on the short `GREEN` run — optional follow-up to prefer the deterministic Hindi template.)
+    - **Alerts** tab inline email validation confirmed (`"Write an email address with an @."`, no request fired).
 
 - [ ] **Phase 9 — Freeze, Demo Video & Final Submission (by Dec 20, 22:00 IST)**
   - Feature freeze by **Dec 20, 18:00 IST**.
-  - Record 90-second demo video + screenshots (Amplify UI + CloudWatch/DynamoDB trace proof for judges).
-  - Finalize `README.md` (live demo URL, architecture diagram, data honesty note, complete **AI tools disclosure** for both teammates).
-  - Audit `git log --format="%h %ad %an: %s" --date=iso` to verify every commit is within Dec 17 08:00 IST – Dec 20 23:59 IST and both teammates' commits are pushed.
+  - [ ] Record 90-second demo video + screenshots (Amplify UI + CloudWatch/DynamoDB trace proof for judges).
+  - [x] Finalized `README.md` (live Amplify URL, API URL, architecture diagram, deterministic-math rule, verification results, data honesty note, and complete **AI tools disclosure**).
+  - [x] Audited `git log --format="%h %ad %an: %s" --date=iso` — all 12 commits fall within `2026-12-18 01:37 IST` – `2026-12-20 03:29 IST` (strictly inside Dec 17 08:00 IST – Dec 20 23:59 IST) and include both teammates (**Chandan K T** and **Arkesh N Raj**).
 
 ---
 
 ## Live Deployed Stack Outputs
-*(Populated in Phase 5 after `npx cdk deploy`)*
+*(Populated in Phase 5 after `npx cdk deploy` and Phase 8 after Amplify setup)*
+- `AmplifyAppId`: `d17gwotjhqtmo5`
+- `AmplifyUrl`: `https://main.d17gwotjhqtmo5.amplifyapp.com`
 - `ApiUrl`: `https://7v8n7o6jwf.execute-api.us-east-1.amazonaws.com`
 - `TableName`: `KohraCallStack-TableCD117FA1-DMWQU96T928D`
 - `AudioBucketName`: `kohracallstack-audiobucket96beecba-c4qwjrcoy9be`

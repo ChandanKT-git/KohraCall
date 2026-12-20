@@ -92,8 +92,10 @@ class BriefingNarrative(BaseModel):
     )
     script_hi: str = Field(
         description=(
-            "Hindi briefing in Devanagari script, at most 70 words, quoting the same "
-            "exact times and delay minutes."
+            "Natural, grammatically accurate spoken Hindi briefing in Devanagari script "
+            "(standard spelling like ट्रेन, नई दिल्ली, समय पर, मिनट, बजे, घर से निकलें — "
+            "no typos or repeated words), at most 70 words, quoting the same exact "
+            "24-hour HH:MM times and delay minutes."
         )
     )
 
